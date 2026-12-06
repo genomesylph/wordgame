@@ -132,6 +132,14 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
   </div>
 </form></dialog>
 
+<dialog id="dShare"><div class="dl">
+  <h2>แชร์เป็นรูปภาพ</h2>
+  <img id="shImg" alt="รูปผลการเล่น แสดงคำที่ทายและสีของแต่ละช่อง" style="display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0 10px;background:#000">
+  <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="shAns" checked style="width:20px;min-height:20px;accent-color:#d4af37">แสดงคำตอบในรูป (เอาออกถ้าไม่อยากสปอยล์เพื่อน)</label>
+  <div class="btns"><button class="btn" id="shNative" hidden>แชร์</button><button class="btn" id="shSave">บันทึกรูป</button><button class="btn alt" id="shCopy">คัดลอกรูป</button><button class="btn alt" data-close>ปิด</button></div>
+  <p class="small" style="margin:10px 0 0;text-align:center">ถ้าปุ่มใช้ไม่ได้ คลิกขวาหรือกดค้างที่รูปเพื่อบันทึกได้เหมือนกัน</p>
+</div></dialog>
+
 <dialog id="dCode"><form class="dl" id="fCode">
   <h2>ใส่รหัสปริศนา</h2>
   <p>วางรหัสหรือลิงก์ที่เพื่อนส่งมา</p>
@@ -206,11 +214,53 @@ function renderRes(){const box=$("resBox");if(!over()){box.innerHTML="";return}
  const n=G.words.length,won=G.words.every((w,b)=>solvedAt(b)>=0);
  box.innerHTML=`<div id="res"><h2>${won?"เยี่ยมมาก ทายถูกครบ":"หมดสิทธิ์ทายแล้ว"}</h2><div>${won?`ใช้ไป ${G.guesses.length} จาก ${G.max} ครั้ง`:`ทายถูก ${G.words.filter((w,b)=>solvedAt(b)>=0).length} จาก ${n} กระดาน`}</div>
  <div class="ans">${G.words.map((w,b)=>`<span class="${solvedAt(b)>=0?"ok":""}">${w}</span>`).join("")}</div>
- <div class="btns"><button class="btn" id="rShare">คัดลอกผลลัพธ์</button><button class="btn alt" id="rNew">เล่นแบบสุ่มอีกรอบ</button><button class="btn alt" id="rMake">สร้างปริศนาให้เพื่อน</button></div></div>`;
- $("rShare").onclick=()=>copy(shareText(),"คัดลอกผลลัพธ์แล้ว");$("rNew").onclick=()=>{kind="random";clearHash();startStd()};$("rMake").onclick=openMake}
+ <div class="btns"><button class="btn" id="rImg">แชร์เป็นรูปภาพ</button><button class="btn alt" id="rShare">คัดลอกผลเป็นข้อความ</button><button class="btn alt" id="rNew">เล่นแบบสุ่มอีกรอบ</button><button class="btn alt" id="rMake">สร้างปริศนาให้เพื่อน</button></div></div>`;
+ $("rShare").onclick=()=>copy(shareText(),"คัดลอกผลลัพธ์แล้ว");$("rImg").onclick=openShareImg;$("rNew").onclick=()=>{kind="random";clearHash();startStd()};$("rMake").onclick=openMake}
 function shareText(){const n=G.words.length,head=`ทายศัพท์ ${n} กระดาน ${G.src==="daily"?today():G.src==="custom"?"(ปริศนาเพื่อน)":"(ฝึก)"}`;
  if(n===1){const sa=solvedAt(0);return head+` ${sa>=0?sa+1:"X"}/${G.max}\n`+G.guesses.slice(0,sa>=0?sa+1:G.max).map(g=>score(g,G.words[0]).map(s=>s==="ok"?"🟩":s==="near"?"🟧":"⬜").join("")).join("\n")}
  const nums=G.words.map((w,b)=>{const s=solvedAt(b);return s>=0?String(s+1):"🟥"});let out=head+"\n";for(let i=0;i<n;i+=2)out+=nums.slice(i,i+2).join(" ")+"\n";return out.trim()}
+
+/* share as image */
+const SITE="genomesylph.github.io/wordgame";let imgBlob=null;
+async function drawImg(showAns){
+ try{await Promise.all([document.fonts.load("600 32px Mitr"),document.fonts.load("400 16px Mitr")])}catch(e){}
+ const n=G.words.length,cols=n===1?1:n===2?2:n===4?2:4,t=n<=2?52:n===4?42:32,gap=Math.round(t*.12),bgap=Math.round(t*.7),pad=40;
+ const rowsOf=b=>{const s=solvedAt(b);return s>=0?s+1:G.guesses.length};
+ const maxR=Math.max(1,...G.words.map((w,b)=>rowsOf(b)));
+ const bw=G.len*t+(G.len-1)*gap,bh=maxR*t+(maxR-1)*gap,brows=Math.ceil(n/cols);
+ const gridW=cols*bw+(cols-1)*bgap,gridH=brows*bh+(brows-1)*bgap;
+ const W=Math.max(gridW+pad*2,460),headH=120,ansH=showAns?64:16,footH=48,H=headH+gridH+ansH+footH;
+ const cv=document.createElement("canvas"),S=2;cv.width=W*S;cv.height=H*S;const x=cv.getContext("2d");x.scale(S,S);
+ const F=(w,s)=>`${w} ${s}px Mitr, system-ui, sans-serif`;
+ const rr=(X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)};
+ x.fillStyle="#0a0907";x.fillRect(0,0,W,H);
+ const rg=x.createRadialGradient(W/2,0,10,W/2,0,Math.max(W,H)*.8);rg.addColorStop(0,"#241d0e");rg.addColorStop(1,"rgba(10,9,7,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
+ const gold=(x0,x1)=>{const g=x.createLinearGradient(x0,0,x1,0);g.addColorStop(0,"#8a6d1f");g.addColorStop(.3,"#d4af37");g.addColorStop(.5,"#f6e3a1");g.addColorStop(.7,"#d4af37");g.addColorStop(1,"#8a6d1f");return g};
+ x.strokeStyle=gold(0,W);x.lineWidth=1.5;rr(12,12,W-24,H-24,14);x.stroke();
+ x.textAlign="center";x.textBaseline="alphabetic";
+ x.font=F(600,36);x.fillStyle=gold(W/2-110,W/2+110);x.fillText("ทายศัพท์",W/2,64);
+ const won=G.words.every((w,b)=>solvedAt(b)>=0),k=G.words.filter((w,b)=>solvedAt(b)>=0).length;
+ const lbl=G.src==="daily"?"ประจำวัน "+today():G.src==="custom"?(G.meta.n?"ปริศนาจาก "+G.meta.n:"ปริศนาจากเพื่อน"):"ฝึกเล่น";
+ x.font=F(400,16);x.fillStyle="#a8987a";x.fillText(`${n} กระดาน · ${lbl}`,W/2,90);
+ x.font=F(500,17);x.fillStyle="#f6e3a1";x.fillText(won?`ทายถูกครบใน ${G.guesses.length}/${G.max} ครั้ง`:`ทายถูก ${k}/${n} กระดาน`,W/2,112);
+ const COL={ok:"#16907e",near:"#e58a2e",no:"#3e3546"},x0=(W-gridW)/2,y0=headH+8;
+ G.words.forEach((w,b)=>{const bx=x0+(b%cols)*(bw+bgap),by=y0+Math.floor(b/cols)*(bh+bgap),s=solvedAt(b);
+  if(n>1){x.strokeStyle=s>=0?"#d4af37":"#3b3222";x.lineWidth=s>=0?1.5:1;rr(bx-7,by-7,bw+14,bh+14,8);x.stroke()}
+  for(let r=0;r<rowsOf(b);r++){const g=G.guesses[r],sc=score(g,w);
+   for(let i=0;i<G.len;i++){const tx=bx+i*(t+gap),ty=by+r*(t+gap);
+    x.fillStyle=COL[sc[i]];rr(tx,ty,t,t,t*.14);x.fill();
+    x.fillStyle="rgba(0,0,0,.2)";x.fillRect(tx+2,ty+t-4,t-4,3);
+    x.fillStyle="#fff";x.font=F(600,Math.round(t*.52));x.textBaseline="middle";x.fillText(g[i],tx+t/2,ty+t/2+1);x.textBaseline="alphabetic"}}
+  if(s<0&&!rowsOf(b)){x.fillStyle="#a8987a";x.font=F(400,14);x.fillText("—",bx+bw/2,by+t/2)}});
+ if(showAns){x.font=F(500,18);x.fillStyle="#f6e3a1";x.fillText("คำตอบ: "+G.words.join(" · "),W/2,headH+gridH+48)}
+ x.font=F(400,14);x.fillStyle="#a8987a";x.fillText(SITE,W/2,H-28);
+ return new Promise(res=>cv.toBlob(bl=>res({bl,url:cv.toDataURL("image/png")}),"image/png"))}
+async function refreshImg(){$("shImg").style.opacity=.4;const r=await drawImg($("shAns").checked);imgBlob=r.bl;$("shImg").src=r.url;$("shImg").style.opacity=1}
+function openShareImg(){$("shNative").hidden=!(navigator.canShare&&navigator.canShare({files:[new File([new Blob()],"a.png",{type:"image/png"})]}));$("dShare").showModal();refreshImg()}
+$("shAns").onchange=refreshImg;
+$("shNative").onclick=()=>{if(!imgBlob)return;navigator.share({files:[new File([imgBlob],"tayasap.png",{type:"image/png"})],text:shareText()}).catch(()=>{})};
+$("shSave").onclick=()=>{if(!imgBlob)return;const a=document.createElement("a");a.href=URL.createObjectURL(imgBlob);a.download="tayasap-"+Date.now()+".png";document.body.append(a);a.click();a.remove();toast("กำลังบันทึกรูป")};
+$("shCopy").onclick=()=>{if(!imgBlob)return;try{navigator.clipboard.write([new ClipboardItem({"image/png":imgBlob})]).then(()=>toast("คัดลอกรูปแล้ว วางในแชทได้เลย"),()=>toast("คัดลอกไม่ได้ ลองคลิกขวาที่รูปแล้วเลือกคัดลอก"))}catch(e){toast("เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ลองคลิกขวาที่รูปแทน")}};
 
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1800)}
 function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>toast("คัดลอกไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง"))}
