@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ทายศัพท์ หลายกระดาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, quick, friendly Thai classroom game.
+   IDEA: a printer's case of wooden letter blocks; each guess is a line of set type.
+   PICTURE: the boards themselves, chunky tiles with a pressed shadow edge.
+   COLOUR and TYPE: deep plum housing, teal = right spot, orange = in word; Mitr for Thai + Latin.
+   LAYOUT: slim header, mode bar, boards, keyboard pinned below; dialogs for create / enter code. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3f8,#17121c);--ink:light-dark(#22182a,#f1eaf5);--mute:light-dark(#6f6378,#a99db3);
+--house:light-dark(#3d1f4d,#2a1636);--houseInk:#f7eefb;
+--tile:light-dark(#ffffff,#241c2b);--edge:light-dark(#d8cfe0,#3d3346);
+--ok:#16907e;--near:#e58a2e;--no:light-dark(#8d8497,#3e3546);
+--key:light-dark(#e6dfec,#33293b);--card:light-dark(#fff,#211a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mitr,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--near);outline-offset:2px}
+header{background:var(--house);color:var(--houseInk);padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.05;font-weight:600}
+h1 small{display:block;font-size:13px;font-weight:400;opacity:.75}
+.hb{display:flex;gap:8px;flex-wrap:wrap}
+.hb button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 14px;min-height:44px;color:var(--houseInk)}
+.hb button.main{background:var(--near);border-color:var(--near);color:#2a1406;font-weight:500}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:12px 14px 4px}
+.seg{display:inline-flex;background:var(--key);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;padding:6px 14px;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--house);color:var(--houseInk)}
+.info{text-align:center;color:var(--mute);font-size:14px;padding:2px 14px 0}
+.banner{max-width:640px;margin:8px auto 0;background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:10px 14px;text-align:center}
+.banner b{color:var(--near)}
+#wrap{padding:10px 10px 8px;flex:1}
+#boards{display:grid;gap:calc(var(--t)*.5) calc(var(--t)*.6);justify-content:center;margin:0 auto}
+.bd{display:grid;gap:3px;padding:4px;border-radius:8px;transition:opacity .3s}
+.bd.done{opacity:.55}.bd.won{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.row{display:grid;grid-template-columns:repeat(var(--len),var(--t));gap:3px}
+.c{width:var(--t);height:var(--t);display:grid;place-items:center;font-weight:600;font-size:calc(var(--t)*.52);text-transform:uppercase;background:var(--tile);border:2px solid var(--edge);border-radius:calc(var(--t)*.14);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.c.f{border-color:var(--mute);animation:pop .1s}
+.c.ok,.c.near,.c.no{color:#fff;border-color:transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.18)}
+.c.ok{background:var(--ok)}.c.near{background:var(--near)}.c.no{background:var(--no)}
+.row.cur .c:not(.f){border-style:dashed}
+.shake{animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.1)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#kb{position:sticky;bottom:0;background:var(--bg);padding:8px 6px 12px;border-top:1px solid var(--edge)}
+.kr{display:flex;justify-content:center;gap:5px;margin:0 auto 6px;max-width:560px}
+.k{position:relative;flex:1;height:52px;border:0;border-radius:8px;background:var(--key);font-weight:500;font-size:17px;overflow:hidden;padding:0}
+.k.w{flex:1.6;font-size:14px}
+.k span{position:relative;z-index:1}
+.km{position:absolute;inset:0;display:grid}
+.km i.ok{background:var(--ok)}.km i.near{background:var(--near)}.km i.no{background:var(--no)}
+.k.solid{color:#fff}
+#res{max-width:640px;margin:10px auto 0;background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:14px 16px;text-align:center}
+#res h2{margin:0 0 4px;font-size:24px;line-height:1.1}
+.ans{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.ans span{padding:4px 10px;border-radius:8px;background:var(--key);font-weight:600;letter-spacing:.05em}
+.ans span.ok{background:var(--ok);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--house);color:var(--houseInk)}
+.btn.alt{background:var(--key);color:var(--ink)}
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+dialog{border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(20,10,28,.55)}
+.dl{padding:18px 18px 16px}
+.dl h2{margin:0 0 4px;font-size:22px}
+.dl p{margin:0 0 12px;color:var(--mute);font-size:14px}
+label{display:block;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);min-height:44px}
+.wi{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.wi input{text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.err{color:#d9473a;font-size:14px;min-height:20px;margin-top:6px}
+.out{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px dashed var(--edge)}
+.out input{font-size:13px;margin:6px 0}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.k{height:48px;font-size:15px}.k.w{font-size:12px}header{justify-content:center;text-align:center}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ทายศัพท์<small>เดาคำภาษาอังกฤษ 1 · 2 · 4 · 8 กระดานพร้อมกัน</small></h1>
+  <div class="hb">
+    <button id="bCode">ใส่รหัสปริศนา</button>
+    <button id="bHelp">วิธีเล่น</button>
+    <button id="bMake" class="main">สร้างปริศนาให้เพื่อน</button>
+  </div>
+</header>
+<div class="bar">
+  <div class="seg" id="segKind"><button data-k="daily">ประจำวัน</button><button data-k="random">ฝึกเล่น (สุ่ม)</button></div>
+  <div class="seg" id="segN"><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="8">8</button></div>
+</div>
+<div class="info" id="info"></div>
+<div id="banner"></div>
+<main id="wrap"><div id="boards"></div><div id="resBox"></div></main>
+<div id="kb"></div>
+<div id="toast" role="status"></div>
+
+<dialog id="dMake"><form class="dl" id="fMake">
+  <h2>สร้างปริศนาให้เพื่อน</h2>
+  <p>พิมพ์คำที่อยากให้เพื่อนทาย ทุกคำต้องยาวเท่ากัน (3–8 ตัวอักษร A–Z) แล้วส่งลิงก์หรือรหัสให้เพื่อน คำตอบถูกเข้ารหัสไว้ เพื่อนจะไม่เห็นจากลิงก์</p>
+  <label for="mN">จำนวนกระดาน</label>
+  <select id="mN"><option value="1">1 กระดาน (6 ครั้ง)</option><option value="2">2 กระดาน (7 ครั้ง)</option><option value="4">4 กระดาน (9 ครั้ง)</option><option value="8">8 กระดาน (13 ครั้ง)</option></select>
+  <label>คำตอบ</label>
+  <div class="wi" id="mWords"></div>
+  <label for="mBy">ชื่อผู้สร้าง (ไม่บังคับ)</label>
+  <input id="mBy" maxlength="24" placeholder="เช่น ครูเอ">
+  <label for="mHint">คำใบ้หรือข้อความถึงผู้เล่น (ไม่บังคับ)</label>
+  <input id="mHint" maxlength="80" placeholder="เช่น หมวดผลไม้">
+  <div class="err" id="mErr"></div>
+  <div class="btns"><button class="btn" value="go">สร้างลิงก์</button><button class="btn alt" type="button" data-close>ปิด</button></div>
+  <div class="out" id="mOut" hidden>
+    <b>พร้อมแชร์แล้ว</b>
+    <label for="oLink">ลิงก์</label><input id="oLink" readonly>
+    <label for="oCode">รหัส (ให้เพื่อนกด "ใส่รหัสปริศนา")</label><input id="oCode" readonly>
+    <div class="btns"><button class="btn" type="button" id="cLink">คัดลอกลิงก์</button><button class="btn alt" type="button" id="cCode">คัดลอกรหัส</button></div>
+    <p class="small" style="margin:10px 0 0">ถ้าเปิดหน้านี้บน claude.ai ตอนนี้ที่อยู่ของหน้าถูกตั้งเป็นปริศนานี้แล้ว ใช้ปุ่ม Share แล้ว Copy link ได้เลย หรือส่งรหัสให้เพื่อนแทน</p>
+  </div>
+</form></dialog>
+
+<dialog id="dCode"><form class="dl" id="fCode">
+  <h2>ใส่รหัสปริศนา</h2>
+  <p>วางรหัสหรือลิงก์ที่เพื่อนส่งมา</p>
+  <input id="cIn" placeholder="p1a2b3..." autocomplete="off">
+  <div class="err" id="cErr"></div>
+  <div class="btns"><button class="btn" value="go">เริ่มเล่น</button><button class="btn alt" type="button" data-close>ปิด</button></div>
+</form></dialog>
+
+<dialog id="dHelp"><div class="dl">
+  <h2>วิธีเล่น</h2>
+  <p style="color:inherit;font-size:16px">พิมพ์คำแล้วกด "ส่ง" คำที่พิมพ์จะถูกใช้กับทุกกระดานพร้อมกัน ต้องทายทุกกระดานให้ถูกภายในจำนวนครั้งที่กำหนด</p>
+  <p style="color:inherit;font-size:16px"><b style="color:var(--ok)">เขียวอมฟ้า</b> = ตัวอักษรถูกและอยู่ตำแหน่งถูก<br><b style="color:var(--near)">ส้ม</b> = มีตัวอักษรนี้ แต่อยู่ผิดตำแหน่ง<br><b>เทา</b> = ไม่มีตัวอักษรนี้ในคำ</p>
+  <p style="color:inherit;font-size:16px">แป้นพิมพ์จะแบ่งสีเป็นช่องเล็ก ๆ ตามตำแหน่งกระดาน ช่องซ้ายบนคือกระดานแรก โหมดประจำวันทุกคนได้คำเดียวกันในวันเดียวกัน</p>
+  <div class="btns"><button class="btn" data-close>เข้าใจแล้ว</button></div>
+</div></dialog>
+
+<script>
+{
+const WORDS=("ABOUT ALERT APPLE BEACH BLACK BLAME BLOOM BOARD BRAIN BREAD BRICK BRING BROWN BRUSH CANDY CHAIR CHALK CHARM CHASE CHEAP CHEST CHILD CLEAN CLEAR CLIMB CLOCK CLOUD COAST CORAL COUNT CRAFT CRANE CREAM CROWD CROWN DANCE DREAM DRESS DRINK EAGLE EARTH EMPTY ENJOY EQUAL EVENT EXTRA FAITH FEAST FIELD FLAME FLOOR FLUTE FOCUS FORCE FRAME FRESH FRONT FROST FRUIT GHOST GIANT GLASS GLOBE GRACE GRAPE GRASS GREEN GUARD GUEST GUIDE HAPPY HEART HONEY HORSE HOTEL HOUSE HUMAN HUMOR IMAGE JUICE KNIFE LAUGH LEMON LEVEL LIGHT LUCKY LUNCH MAGIC MANGO MAPLE MARCH MEDAL METAL MIGHT MONEY MONTH MOUSE MOUTH MUSIC NIGHT NOISE NORTH NOVEL OCEAN OLIVE ORBIT OTTER PAINT PAPER PARTY PEACE PEACH PEARL PHONE PIANO PILOT PLACE PLANE PLANT PLATE POINT POWER PRIDE PRIZE PROUD QUEEN QUICK QUIET RADIO RAVEN REACH RIVER ROBOT ROUND ROYAL SALAD SAUCE SCALE SCARF SCENE SHADE SHAPE SHARE SHARK SHEEP SHELF SHELL SHINE SHIRT SKILL SLEEP SMILE SMOKE SNAKE SOLID SOUND SOUTH SPACE SPARK SPICE SPOON SPORT STAGE STAIR STAMP STAND STEAM STONE STORM STORY SUGAR SUNNY SWEET SWIFT TABLE TASTE TEACH TIGER TOAST TOOTH TORCH TOWER TRACK TRADE TRAIN TREND TRUCK TRUST TRUTH TULIP UNCLE UNITY VALUE VOICE WATCH WATER WHALE WHEAT WHEEL WHITE WORLD WRITE YOUTH ZEBRA BAKER BASIL BERRY BLEND BLUSH BRAVE CABIN CAMEL CIDER COMET DAISY DELTA DRIFT EMBER FABLE FERRY FLOCK LATTE LILAC LLAMA LOTUS MOOSE NOBLE OASIS PANDA PIXEL PLAZA QUILT RANCH ROAST SCOUT SKATE SLOPE SPRAY STEEL STOVE SWAMP THYME TOPAZ VIVID WALTZ YACHT").split(" ").filter(w=>w.length===5);
+const MAXG={1:6,2:7,4:9,8:13};
+const KEY=[83,105,108,107,45,87,111,114,100];
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function rng(seed){let h=1779033703;for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+function pick(n,r){const pool=[...WORDS],out=[];while(out.length<n)out.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return out}
+function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let h="p";b.forEach((x,i)=>h+=((x^KEY[i%KEY.length])&255).toString(16).padStart(2,"0"));return h}
+function dec(s){s=String(s).trim();const m=s.match(/p([0-9a-f]{8,})/i);if(!m)return null;const hx=m[1];const b=new Uint8Array(hx.length>>1);for(let i=0;i<b.length;i++)b[i]=parseInt(hx.substr(i*2,2),16)^KEY[i%KEY.length];
+ try{const o=JSON.parse(new TextDecoder().decode(b));const w=o.w;if(!Array.isArray(w)||!MAXG[w.length]||!w.every(x=>/^[A-Z]{3,8}$/.test(x)&&x.length===w[0].length))return null;return o}catch(e){return null}}
+function score(g,a){const r=Array(g.length).fill("no"),left={};for(let i=0;i<a.length;i++){if(g[i]===a[i])r[i]="ok";else left[a[i]]=(left[a[i]]||0)+1}
+ for(let i=0;i<g.length;i++)if(r[i]!=="ok"&&left[g[i]]){r[i]="near";left[g[i]]--}return r}
+
+let kind="daily",N=4,G=null,cur="",ignoreHash=false;
+
+function newGame(words,src,meta){G={words,len:words[0].length,max:MAXG[words.length],guesses:[],src,meta:meta||{},key:src==="daily"?"tsd-"+today()+"-"+words.length:null};
+ if(G.key){const s=store.get(G.key);if(s&&Array.isArray(s))G.guesses=s.filter(x=>typeof x==="string"&&x.length===G.len).slice(0,G.max)}
+ cur="";layout();render()}
+function startStd(){if(kind==="daily")newGame(pick(N,rng(today()+"|"+N)),"daily");else newGame(pick(N,Math.random),"random");syncBar()}
+function syncBar(){for(const b of $("segKind").children)b.setAttribute("aria-pressed",G.src===b.dataset.k);for(const b of $("segN").children)b.setAttribute("aria-pressed",G.words.length==b.dataset.n)}
+const solvedAt=b=>G.guesses.indexOf(G.words[b]);
+const over=()=>G.words.every((w,b)=>solvedAt(b)>=0)||G.guesses.length>=G.max;
+
+function layout(){const n=G.words.length,W=Math.min(document.documentElement.clientWidth-20,1240);
+ const cols=n===1?1:n===2?2:n===4?(W>=900?4:2):(W>=640?4:2);
+ const tiles=cols*G.len,gapU=(cols-1)*.6+cols*.3;let t=Math.floor((W-tiles*3-cols*8)/(tiles+gapU));
+ t=Math.max(18,Math.min(t,n===1?62:n===2?54:46));
+ const B=$("boards");B.style.setProperty("--t",t+"px");B.style.setProperty("--len",G.len);B.style.gridTemplateColumns=`repeat(${cols},auto)`}
+
+function render(){const done=over();
+ $("boards").innerHTML=G.words.map((w,b)=>{const sa=solvedAt(b);let rows="";
+  for(let r=0;r<G.max;r++){let cells="",cls="row";
+   if(r<G.guesses.length&&(sa<0||r<=sa)){const sc=score(G.guesses[r],w);cells=[...G.guesses[r]].map((ch,i)=>`<div class="c ${sc[i]}">${ch}</div>`).join("")}
+   else if(r===G.guesses.length&&sa<0&&!done){cls+=" cur";for(let i=0;i<G.len;i++)cells+=`<div class="c${cur[i]?" f":""}">${cur[i]||""}</div>`}
+   else cells=`<div class="c"></div>`.repeat(G.len);
+   rows+=`<div class="${cls}">${cells}</div>`}
+  return `<div class="bd${sa>=0?" won done":""}" aria-label="กระดาน ${b+1}">${rows}</div>`}).join("");
+ $("info").textContent=`ทายไปแล้ว ${G.guesses.length} / ${G.max} ครั้ง · คำยาว ${G.len} ตัวอักษร`+(G.src==="daily"?` · ปริศนาวันที่ ${today()}`:"");
+ const m=G.meta,bn=$("banner");bn.innerHTML="";
+ if(G.src==="custom"){const d=document.createElement("div");d.className="banner";const t=document.createElement("b");t.textContent=m.n?`ปริศนาจาก ${m.n}`:"ปริศนาจากเพื่อน";d.append(t);if(m.h){d.append(document.createElement("br"),document.createTextNode("คำใบ้: "+m.h))}bn.append(d)}
+ renderKb();renderRes()}
+
+const ROWS=["QWERTYUIOP","ASDFGHJKL","+ZXCVBNM-"];
+function letterState(b,ch){const sa=solvedAt(b);if(sa>=0)return"";let best="";const rank={no:1,near:2,ok:3};
+ G.guesses.forEach(g=>{const sc=score(g,G.words[b]);[...g].forEach((c,i)=>{if(c===ch&&(!best||rank[sc[i]]>rank[best]))best=sc[i]})});return best}
+function renderKb(){const n=G.words.length,cols=n===1?1:n===2?2:n===4?2:4;
+ $("kb").innerHTML=ROWS.map(r=>`<div class="kr">${[...r].map(ch=>{
+  if(ch==="+")return`<button class="k w" data-key="Enter">ส่ง</button>`;if(ch==="-")return`<button class="k w" data-key="Backspace">ลบ</button>`;
+  const st=G.words.map((w,b)=>letterState(b,ch));const solid=n===1&&st[0];
+  return`<button class="k${solid?" solid":""}" data-key="${ch}"><div class="km" style="grid-template-columns:repeat(${cols},1fr)">${st.map(s=>`<i class="${s}"></i>`).join("")}</div><span>${ch}</span></button>`}).join("")}</div>`).join("")}
+
+function renderRes(){const box=$("resBox");if(!over()){box.innerHTML="";return}
+ const n=G.words.length,won=G.words.every((w,b)=>solvedAt(b)>=0);
+ box.innerHTML=`<div id="res"><h2>${won?"เยี่ยมมาก ทายถูกครบ":"หมดสิทธิ์ทายแล้ว"}</h2><div>${won?`ใช้ไป ${G.guesses.length} จาก ${G.max} ครั้ง`:`ทายถูก ${G.words.filter((w,b)=>solvedAt(b)>=0).length} จาก ${n} กระดาน`}</div>
+ <div class="ans">${G.words.map((w,b)=>`<span class="${solvedAt(b)>=0?"ok":""}">${w}</span>`).join("")}</div>
+ <div class="btns"><button class="btn" id="rShare">คัดลอกผลลัพธ์</button><button class="btn alt" id="rNew">เล่นแบบสุ่มอีกรอบ</button><button class="btn alt" id="rMake">สร้างปริศนาให้เพื่อน</button></div></div>`;
+ $("rShare").onclick=()=>copy(shareText(),"คัดลอกผลลัพธ์แล้ว");$("rNew").onclick=()=>{kind="random";clearHash();startStd()};$("rMake").onclick=openMake}
+function shareText(){const n=G.words.length,head=`ทายศัพท์ ${n} กระดาน ${G.src==="daily"?today():G.src==="custom"?"(ปริศนาเพื่อน)":"(ฝึก)"}`;
+ if(n===1){const sa=solvedAt(0);return head+` ${sa>=0?sa+1:"X"}/${G.max}\n`+G.guesses.slice(0,sa>=0?sa+1:G.max).map(g=>score(g,G.words[0]).map(s=>s==="ok"?"🟩":s==="near"?"🟧":"⬜").join("")).join("\n")}
+ const nums=G.words.map((w,b)=>{const s=solvedAt(b);return s>=0?String(s+1):"🟥"});let out=head+"\n";for(let i=0;i<n;i+=2)out+=nums.slice(i,i+2).join(" ")+"\n";return out.trim()}
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1800)}
+function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>toast("คัดลอกไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง"))}
+function shakeRow(){const r=document.querySelectorAll(".row.cur");r.forEach(x=>{x.classList.remove("shake");void x.offsetWidth;x.classList.add("shake")})}
+
+function press(k){if(!G||over()||document.querySelector("dialog[open]"))return;
+ if(k==="Enter"){if(cur.length!==G.len){toast(`ต้องพิมพ์ให้ครบ ${G.len} ตัวอักษร`);shakeRow();return}
+  G.guesses.push(cur);cur="";if(G.key)store.set(G.key,G.guesses);render();
+  if(over())toast(G.words.every((w,b)=>solvedAt(b)>=0)?"ถูกครบทุกกระดาน":"จบเกม");return}
+ if(k==="Backspace"){cur=cur.slice(0,-1);render();return}
+ if(/^[A-Z]$/.test(k)&&cur.length<G.len){cur+=k;render()}}
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,select,dialog"))return;
+ const k=e.key==="Enter"||e.key==="Backspace"?e.key:e.key.length===1?e.key.toUpperCase():"";if(k){if(k==="Enter")e.preventDefault();press(k)}});
+$("kb").addEventListener("click",e=>{const b=e.target.closest("[data-key]");if(b){press(b.dataset.key);b.blur()}});
+$("segKind").onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;clearHash();startStd()};
+$("segN").onclick=e=>{const b=e.target.closest("button");if(!b)return;N=+b.dataset.n;if(G.src==="custom")kind="daily";clearHash();startStd()};
+
+/* dialogs */
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target.closest("[data-close]")){e.preventDefault();d.close()}}));
+$("bHelp").onclick=()=>$("dHelp").showModal();
+$("bCode").onclick=()=>{$("cErr").textContent="";$("cIn").value="";$("dCode").showModal()};
+$("bMake").onclick=openMake;
+function openMake(){$("mOut").hidden=true;$("mErr").textContent="";fillWordInputs();$("dMake").showModal()}
+function fillWordInputs(){const n=+$("mN").value,old=[...$("mWords").querySelectorAll("input")].map(i=>i.value);
+ $("mWords").innerHTML=Array.from({length:n},(_,i)=>`<input maxlength="8" autocomplete="off" spellcheck="false" aria-label="คำที่ ${i+1}" placeholder="คำที่ ${i+1}">`).join("");
+ $("mWords").querySelectorAll("input").forEach((x,i)=>{x.value=old[i]||"";x.oninput=()=>{x.value=x.value.toUpperCase().replace(/[^A-Z]/g,"")}})}
+$("mN").onchange=fillWordInputs;
+$("fMake").onsubmit=e=>{e.preventDefault();const w=[...$("mWords").querySelectorAll("input")].map(i=>i.value.trim().toUpperCase());
+ const err=$("mErr");if(w.some(x=>!x))return err.textContent="กรุณากรอกคำให้ครบทุกช่อง";
+ if(w.some(x=>!/^[A-Z]{3,8}$/.test(x)))return err.textContent="ใช้ได้เฉพาะตัวอักษร A–Z ยาว 3–8 ตัว";
+ if(w.some(x=>x.length!==w[0].length))return err.textContent=`ทุกคำต้องยาวเท่ากัน (คำแรกยาว ${w[0].length} ตัว)`;
+ if(new Set(w).size!==w.length)return err.textContent="มีคำซ้ำกัน กรุณาใช้คำที่ไม่ซ้ำ";
+ err.textContent="";const o={w};const by=$("mBy").value.trim(),h=$("mHint").value.trim();if(by)o.n=by;if(h)o.h=h;
+ const code=enc(o);if(location.hash!=="#"+code){ignoreHash=true;try{location.hash=code}catch(x){ignoreHash=false}}
+ let link=location.href.split("#")[0]+"#"+code;$("oLink").value=link;$("oCode").value=code;$("mOut").hidden=false};
+$("cLink").onclick=()=>copy($("oLink").value,"คัดลอกลิงก์แล้ว");
+$("cCode").onclick=()=>copy($("oCode").value,"คัดลอกรหัสแล้ว");
+$("oLink").onfocus=$("oCode").onfocus=e=>e.target.select();
+$("fCode").onsubmit=e=>{e.preventDefault();const o=dec($("cIn").value);if(!o){$("cErr").textContent="รหัสไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง";return}
+ $("dCode").close();loadCustom(o)};
+function loadCustom(o){newGame(o.w,"custom",{n:o.n?String(o.n).slice(0,24):"",h:o.h?String(o.h).slice(0,80):""});syncBar();toast(`ปริศนา ${o.w.length} กระดาน คำยาว ${o.w[0].length} ตัว`)}
+function clearHash(){if(location.hash){try{history.replaceState(null,"",location.pathname+location.search)}catch(x){ignoreHash=true;location.hash=""}}}
+function fromHash(){const o=location.hash.length>1&&dec(location.hash.slice(1));if(o){loadCustom(o);return true}return false}
+window.addEventListener("hashchange",()=>{if(ignoreHash){ignoreHash=false;return}fromHash()});
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(G){layout()}},100)});
+
+if(!fromHash())startStd();
+}
+</script>
+</body>
+</html>
