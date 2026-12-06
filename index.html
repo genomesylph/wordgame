@@ -103,6 +103,7 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
 <div class="bar">
   <div class="seg" id="segKind"><button data-k="daily">ประจำวัน</button><button data-k="random">ฝึกเล่น (สุ่ม)</button></div>
   <div class="seg" id="segN"><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="8">8</button></div>
+  <button class="btn alt" id="bSend">ส่งโจทย์นี้ให้เพื่อน</button>
 </div>
 <div class="info" id="info"></div>
 <div id="banner"></div>
@@ -138,6 +139,15 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
   <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="shAns" checked style="width:20px;min-height:20px;accent-color:#d4af37">แสดงคำตอบในรูป (เอาออกถ้าไม่อยากสปอยล์เพื่อน)</label>
   <div class="btns"><button class="btn" id="shNative" hidden>แชร์</button><button class="btn" id="shSave">บันทึกรูป</button><button class="btn alt" id="shCopy">คัดลอกรูป</button><button class="btn alt" data-close>ปิด</button></div>
   <p class="small" style="margin:10px 0 0;text-align:center">ถ้าปุ่มใช้ไม่ได้ คลิกขวาหรือกดค้างที่รูปเพื่อบันทึกได้เหมือนกัน</p>
+</div></dialog>
+
+<dialog id="dSend"><div class="dl">
+  <h2>ส่งโจทย์นี้ให้เพื่อน</h2>
+  <p>เพื่อนจะได้คำชุดเดียวกับที่คุณกำลังเล่น จำนวนกระดานเท่ากัน คำตอบถูกซ่อนไว้ในลิงก์ เพื่อนจะไม่เห็นคำตอบ</p>
+  <div id="sByWrap"><label for="sBy">ชื่อของคุณ (ไม่บังคับ)</label><input id="sBy" maxlength="24" placeholder="เพื่อนจะเห็นว่าใครส่งมา"></div>
+  <label for="sLink">ลิงก์</label><input id="sLink" readonly>
+  <label for="sCode">รหัส</label><input id="sCode" readonly>
+  <div class="btns" style="margin-top:12px"><button class="btn" id="sCopyL">คัดลอกลิงก์</button><button class="btn alt" id="sCopyC">คัดลอกรหัส</button><button class="btn alt" data-close>ปิด</button></div>
 </div></dialog>
 
 <dialog id="dCode"><form class="dl" id="fCode">
@@ -201,7 +211,7 @@ function render(){const done=over();
   return `<div class="bd${sa>=0?" won done":""}" aria-label="กระดาน ${b+1}">${rows}</div>`}).join("");
  $("info").textContent=`ทายไปแล้ว ${G.guesses.length} / ${G.max} ครั้ง · คำยาว ${G.len} ตัวอักษร`+(G.src==="daily"?` · ปริศนาวันที่ ${today()}`:"");
  const m=G.meta,bn=$("banner");bn.innerHTML="";
- if(G.src==="custom"){const d=document.createElement("div");d.className="banner";const t=document.createElement("b");t.textContent=m.n?`ปริศนาจาก ${m.n}`:"ปริศนาจากเพื่อน";d.append(t);if(m.h){d.append(document.createElement("br"),document.createTextNode("คำใบ้: "+m.h))}bn.append(d)}
+ if(G.src==="custom"){const d=document.createElement("div");d.className="banner";const t=document.createElement("b");t.textContent=m.r?`โจทย์เดียวกับที่${m.n?" "+m.n+" ":"เพื่อน"}เล่น ลองมาแข่งกัน`:m.n?`ปริศนาจาก ${m.n}`:"ปริศนาจากเพื่อน";d.append(t);if(m.h){d.append(document.createElement("br"),document.createTextNode("คำใบ้: "+m.h))}bn.append(d)}
  renderKb();renderRes()}
 
 const ROWS=["QWERTYUIOP","ASDFGHJKL","-ZXCVBNM+"];
@@ -224,7 +234,17 @@ function shareText(){const n=G.words.length,head=`ทายศัพท์ ${n} 
  const nums=G.words.map((w,b)=>{const s=solvedAt(b);return s>=0?String(s+1):"🟥"});let out=head+"\n";for(let i=0;i<n;i+=2)out+=nums.slice(i,i+2).join(" ")+"\n";return out.trim()}
 
 /* share as image */
-const SITE="genomesylph.github.io/wordgame";let imgBlob=null;
+const SITE="genomesylph.github.io/wordgame",SITE_URL="https://"+SITE+"/";let imgBlob=null;
+/* send the same puzzle */
+function buildSend(){const o={w:G.words};
+ if(G.src==="custom"){if(G.meta.n)o.n=G.meta.n;if(G.meta.h)o.h=G.meta.h;if(G.meta.r)o.r=1}
+ else{o.r=1;const by=$("sBy").value.trim();if(by)o.n=by;store.set("tsd-name",by)}
+ const c=enc(o);$("sCode").value=c;$("sLink").value=SITE_URL+"#"+c}
+$("bSend").onclick=()=>{$("sByWrap").hidden=G.src==="custom";if(!$("sBy").value)$("sBy").value=store.get("tsd-name")||"";buildSend();$("dSend").showModal()};
+$("sBy").oninput=buildSend;
+$("sCopyL").onclick=()=>copy($("sLink").value,"คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย");
+$("sCopyC").onclick=()=>copy($("sCode").value,"คัดลอกรหัสแล้ว");
+$("sLink").onfocus=$("sCode").onfocus=e=>e.target.select();
 async function drawImg(showAns){
  try{await Promise.all([document.fonts.load("600 32px Mitr"),document.fonts.load("400 16px Mitr")])}catch(e){}
  const n=G.words.length,cols=n===1?1:n===2?2:n===4?2:4,t=n<=2?52:n===4?42:32,gap=Math.round(t*.12),bgap=Math.round(t*.7),pad=40;
@@ -302,13 +322,13 @@ $("fMake").onsubmit=e=>{e.preventDefault();const w=[...$("mWords").querySelector
  const o={w};const by=$("mBy").value.trim(),h=$("mHint").value.trim();if(by)o.n=by;if(h)o.h=h;
  const odd=DICT?w.filter(x=>!DICT.has(x)):[];err.textContent=odd.length?`หมายเหตุ: ${odd.join(", ")} ไม่อยู่ในพจนานุกรม ยังใช้เป็นคำตอบได้ (เช่น ชื่อเฉพาะ) แต่ตรวจตัวสะกดอีกครั้งนะ`:"";
  const code=enc(o);if(location.hash!=="#"+code){ignoreHash=true;try{location.hash=code}catch(x){ignoreHash=false}}
- let link=location.href.split("#")[0]+"#"+code;$("oLink").value=link;$("oCode").value=code;$("mOut").hidden=false};
+ let link=SITE_URL+"#"+code;$("oLink").value=link;$("oCode").value=code;$("mOut").hidden=false};
 $("cLink").onclick=()=>copy($("oLink").value,"คัดลอกลิงก์แล้ว");
 $("cCode").onclick=()=>copy($("oCode").value,"คัดลอกรหัสแล้ว");
 $("oLink").onfocus=$("oCode").onfocus=e=>e.target.select();
 $("fCode").onsubmit=e=>{e.preventDefault();const o=dec($("cIn").value);if(!o){$("cErr").textContent="รหัสไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง";return}
  $("dCode").close();loadCustom(o)};
-function loadCustom(o){newGame(o.w,"custom",{n:o.n?String(o.n).slice(0,24):"",h:o.h?String(o.h).slice(0,80):""});syncBar();toast(`ปริศนา ${o.w.length} กระดาน คำยาว ${o.w[0].length} ตัว`)}
+function loadCustom(o){newGame(o.w,"custom",{n:o.n?String(o.n).slice(0,24):"",h:o.h?String(o.h).slice(0,80):"",r:!!o.r});syncBar();toast(`ปริศนา ${o.w.length} กระดาน คำยาว ${o.w[0].length} ตัว`)}
 function clearHash(){if(location.hash){try{history.replaceState(null,"",location.pathname+location.search)}catch(x){ignoreHash=true;location.hash=""}}}
 function fromHash(){const o=location.hash.length>1&&dec(location.hash.slice(1));if(o){loadCustom(o);return true}return false}
 window.addEventListener("hashchange",()=>{if(ignoreHash){ignoreHash=false;return}fromHash()});
