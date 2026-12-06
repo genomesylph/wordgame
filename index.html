@@ -193,7 +193,7 @@ function render(){const done=over();
  if(G.src==="custom"){const d=document.createElement("div");d.className="banner";const t=document.createElement("b");t.textContent=m.n?`ปริศนาจาก ${m.n}`:"ปริศนาจากเพื่อน";d.append(t);if(m.h){d.append(document.createElement("br"),document.createTextNode("คำใบ้: "+m.h))}bn.append(d)}
  renderKb();renderRes()}
 
-const ROWS=["QWERTYUIOP","ASDFGHJKL","+ZXCVBNM-"];
+const ROWS=["QWERTYUIOP","ASDFGHJKL","-ZXCVBNM+"];
 function letterState(b,ch){const sa=solvedAt(b);if(sa>=0)return"";let best="";const rank={no:1,near:2,ok:3};
  G.guesses.forEach(g=>{const sc=score(g,G.words[b]);[...g].forEach((c,i)=>{if(c===ch&&(!best||rank[sc[i]]>rank[best]))best=sc[i]})});return best}
 function renderKb(){const n=G.words.length,cols=n===1?1:n===2?2:n===4?2:4;
