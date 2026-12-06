@@ -59,7 +59,7 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-t
 .k span{position:relative;z-index:1}
 .km{position:absolute;inset:0;display:grid}
 .km i.ok{background:var(--ok)}.km i.near{background:var(--near)}.km i.no{background:var(--no)}
-.k.solid{color:var(--ink)}
+.k.solid{color:#2b2838}
 #res{max-width:640px;margin:12px auto 0;background:var(--card);border-radius:18px;padding:18px;text-align:center;box-shadow:0 4px 24px rgba(80,60,140,.08)}
 #res h2{margin:0 0 4px;font-size:26px;line-height:1.1;font-weight:600}
 .ans{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
@@ -85,13 +85,31 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
 .out b{color:var(--lavInk)}
 .out input{font-size:13px;margin:6px 0}
 .small{font-size:13px;color:var(--mute)}
+h1 a{color:inherit;text-decoration:none}
+/* dark: same pastel accents, dark ground */
+:root[data-ui=dark]{color-scheme:dark;--bg:#191823;--ink:#ece9f6;--mute:#9d99b2;--lavSoft:#2e2a45;--lavInk:#d4caff;
+--tile:#22212e;--edge:#373448;--no:#3a3849;--noInk:#aeaac2;--key:#2a2838;--card:#22202e}
+:root[data-ui=dark] .hb button.main:hover{background:#3a3558}
+:root[data-ui=dark] .seg button[aria-pressed=true]{background:#3a3750;color:var(--ink);box-shadow:none}
+:root[data-ui=dark] .bd.won{background:rgba(168,224,200,.08)}:root[data-ui=dark] .bd.done{opacity:.85}
+:root[data-ui=dark] #kb{background:rgba(25,24,35,.94)}
+:root[data-ui=dark] .k:hover{background:#34324a}
+:root[data-ui=dark] input,:root[data-ui=dark] select{background:#1d1c28}
+:root[data-ui=dark] #toast{background:var(--lavSoft);color:var(--ink)}
+:root[data-ui=dark] .btn{color:#211a3d}
+:root[data-ui=dark] .btn.alt{color:var(--ink)}
+:root[data-ui=dark] #res,:root[data-ui=dark] dialog{box-shadow:0 10px 40px rgba(0,0,0,.4)}
+:root[data-ui=dark] dialog::backdrop{background:rgba(0,0,0,.5)}
+:root[data-ui=dark] h1 small{color:var(--mute)}
 @media(max-width:600px){.k{height:48px;font-size:15px}.k.w{font-size:12px}header{justify-content:center;text-align:center}}
 </style>
 </head>
 <body>
 <header>
-  <h1>ทายศัพท์<small>เดาคำภาษาอังกฤษ 1 · 2 · 4 · 8 กระดานพร้อมกัน</small></h1>
+  <h1><a href="#" id="homeT" title="กลับหน้าแรก">ทายศัพท์</a><small>เดาคำภาษาอังกฤษ 1 · 2 · 4 · 8 กระดานพร้อมกัน</small></h1>
   <div class="hb">
+    <button id="bHome">หน้าแรก</button>
+    <button id="bTheme" aria-pressed="false">ธีมมืด</button>
     <button id="bCode">ใส่รหัสปริศนา</button>
     <button id="bHelp">วิธีเล่น</button>
     <button id="bMake" class="main">สร้างปริศนาให้เพื่อน</button>
@@ -134,6 +152,13 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
   <h2>แชร์เป็นรูปภาพ</h2>
   <img id="shImg" alt="รูปผลการเล่น แสดงคำที่ทายและสีของแต่ละช่อง" style="display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0 10px;background:#f6f3fb;-webkit-touch-callout:default;user-select:auto">
   <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="shAns" checked style="width:20px;min-height:20px;accent-color:#b8a9ec">แสดงคำตอบในรูป (เอาออกถ้าไม่อยากสปอยล์เพื่อน)</label>
+  <div class="out" id="iab" hidden style="margin:0 0 12px">
+    <b>แอปนี้ไม่ให้บันทึกรูป</b>
+    <p class="small" style="margin:4px 0 8px" id="iabHow"></p>
+    <div class="btns"><a class="btn" id="iabOpen" style="text-decoration:none;display:inline-flex;align-items:center" hidden>เปิดใน Chrome</a><button class="btn alt" type="button" id="iabCopy">คัดลอกลิงก์ผลการเล่น</button></div>
+    <input id="iabLink" readonly aria-label="ลิงก์ผลการเล่น" style="font-size:13px;margin-top:8px">
+    <p class="small" style="margin:6px 0 0">หรือแคปหน้าจอรูปด้านบนก็ได้</p>
+  </div>
   <div class="btns"><button class="btn" id="shNative" hidden>แชร์</button><button class="btn" id="shSave">บันทึกรูป</button><button class="btn alt" id="shCopy">คัดลอกรูป</button><button class="btn alt" data-close>ปิด</button></div>
   <p class="small" style="margin:10px 0 0;text-align:center">ถ้าปุ่มใช้ไม่ได้ คลิกขวาหรือกดค้างที่รูปเพื่อบันทึกได้เหมือนกัน</p>
 </div></dialog>
@@ -178,7 +203,8 @@ function rng(seed){let h=1779033703;for(const ch of seed)h=Math.imul(h^ch.charCo
 function pick(n,r){const pool=[...WORDS],out=[];while(out.length<n)out.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return out}
 function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let h="p";b.forEach((x,i)=>h+=((x^KEY[i%KEY.length])&255).toString(16).padStart(2,"0"));return h}
 function dec(s){s=String(s).trim();const m=s.match(/p([0-9a-f]{8,})/i);if(!m)return null;const hx=m[1];const b=new Uint8Array(hx.length>>1);for(let i=0;i<b.length;i++)b[i]=parseInt(hx.substr(i*2,2),16)^KEY[i%KEY.length];
- try{const o=JSON.parse(new TextDecoder().decode(b));const w=o.w;if(!Array.isArray(w)||!MAXG[w.length]||!w.every(x=>/^[A-Z]{3,8}$/.test(x)&&x.length===w[0].length))return null;return o}catch(e){return null}}
+ try{const o=JSON.parse(new TextDecoder().decode(b));const w=o.w;if(!Array.isArray(w)||!MAXG[w.length]||!w.every(x=>/^[A-Z]{3,8}$/.test(x)&&x.length===w[0].length))return null;
+  if(o.g!==undefined&&!(Array.isArray(o.g)&&o.g.length<=MAXG[w.length]&&o.g.every(x=>typeof x==="string"&&/^[A-Z]+$/.test(x)&&x.length===w[0].length)))return null;return o}catch(e){return null}}
 function score(g,a){const r=Array(g.length).fill("no"),left={};for(let i=0;i<a.length;i++){if(g[i]===a[i])r[i]="ok";else left[a[i]]=(left[a[i]]||0)+1}
  for(let i=0;i<g.length;i++)if(r[i]!=="ok"&&left[g[i]]){r[i]="near";left[g[i]]--}return r}
 
@@ -259,7 +285,7 @@ async function drawImg(showAns){
  x.textAlign="center";x.textBaseline="alphabetic";
  x.font=F(600,34);x.fillStyle="#3b3848";x.fillText("ทายศัพท์",W/2+10,64);
  const won=G.words.every((w,b)=>solvedAt(b)>=0),k=G.words.filter((w,b)=>solvedAt(b)>=0).length;
- const lbl=G.src==="daily"?"ประจำวัน "+today():G.src==="custom"?(G.meta.r?(G.meta.n?"โจทย์เดียวกับที่ "+G.meta.n+" เล่น":"โจทย์จากเพื่อน"):G.meta.n?"ปริศนาจาก "+G.meta.n:"ปริศนาจากเพื่อน"):"ฝึกเล่น";
+ const lbl=gameLabel();
  x.font=F(400,16);x.fillStyle="#9894a8";x.fillText(`${n} กระดาน · ${lbl}`,W/2,90);
  x.font=F(500,17);x.fillStyle="#5b4b9e";x.fillText(won?`ทายถูกครบใน ${G.guesses.length}/${G.max} ครั้ง`:`ทายถูก ${k}/${n} กระดาน`,W/2,112);
  const COL={ok:"#a8e0c8",near:"#f9cfa6",no:"#e3e1ea"},INK={ok:"#1f4d3d",near:"#6b3a12",no:"#8b879a"},x0=(W-gridW)/2,y0=headH+8;
@@ -274,7 +300,21 @@ async function drawImg(showAns){
  x.font=F(400,14);x.fillStyle="#9894a8";x.fillText(SITE,W/2,H-28);
  return new Promise(res=>cv.toBlob(bl=>res({bl,url:cv.toDataURL("image/png")}),"image/png"))}
 async function refreshImg(){$("shImg").style.opacity=.4;const r=await drawImg($("shAns").checked);imgBlob=r.bl;$("shImg").src=r.url;$("shImg").style.opacity=1}
-function openShareImg(){$("shNative").hidden=!(navigator.canShare&&navigator.canShare({files:[new File([new Blob()],"a.png",{type:"image/png"})]}));$("dShare").showModal();refreshImg()}
+function gameLabel(){if(G.meta.l)return G.meta.l;return G.src==="daily"?"ประจำวัน "+today():G.src==="custom"?(G.meta.r?(G.meta.n?"โจทย์เดียวกับที่ "+G.meta.n+" เล่น":"โจทย์จากเพื่อน"):G.meta.n?"ปริศนาจาก "+G.meta.n:"ปริศนาจากเพื่อน"):"ฝึกเล่น"}
+/* in-app browsers (Messenger, Facebook, LINE, IG...) block downloads, clipboard images and long-press save */
+const UA=navigator.userAgent||"",IN_APP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|KAKAOTALK|TikTok|musical_ly/i.test(UA),ANDROID=/Android/i.test(UA);
+function resultCode(){const o={w:G.words,g:G.guesses,l:gameLabel()};return enc(o)}
+function openShareImg(){
+ $("shNative").hidden=IN_APP||!(navigator.canShare&&navigator.canShare({files:[new File([new Blob()],"a.png",{type:"image/png"})]}));
+ $("shSave").hidden=$("shCopy").hidden=IN_APP;$("iab").hidden=!IN_APP;
+ if(IN_APP){const c=resultCode(),url=SITE_URL+"?r="+c;
+  try{history.replaceState(null,"",location.pathname+"#"+c)}catch(e){}
+  $("iabLink").value=url;
+  $("iabOpen").hidden=!ANDROID;$("iabOpen").style.display=ANDROID?"inline-flex":"none";$("iabOpen").href="intent://"+SITE+"/?r="+c+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(url)+";end";
+  $("iabHow").textContent=ANDROID?"กดปุ่มด้านล่างเพื่อเปิดใน Chrome แล้วบันทึกรูปได้ทันที หรือกด ⋮ มุมขวาบน แล้วเลือก \"เปิดในเบราว์เซอร์\"":"แตะ ⋯ มุมขวาบน (หรือมุมขวาล่าง) แล้วเลือก \"เปิดในเบราว์เซอร์ภายนอก\" หรือ \"Open in Safari\" ผลการเล่นนี้จะติดไปด้วย แล้วกดบันทึกรูปใน Safari ได้เลย"}
+ $("dShare").showModal();refreshImg()}
+$("iabCopy").onclick=()=>{const i=$("iabLink");i.focus();i.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(()=>toast("คัดลอกลิงก์แล้ว ไปวางใน Chrome หรือ Safari"),()=>toast(ok?"คัดลอกลิงก์แล้ว":"กดค้างที่ช่องลิงก์แล้วเลือกคัดลอก"));else toast(ok?"คัดลอกลิงก์แล้ว":"กดค้างที่ช่องลิงก์แล้วเลือกคัดลอก")};
 $("shAns").onchange=refreshImg;
 $("shNative").onclick=()=>{if(!imgBlob)return;navigator.share({files:[new File([imgBlob],"tayasap.png",{type:"image/png"})],text:shareText()}).catch(()=>{})};
 /* save: claude.ai viewer -> downloads capability; normal site -> share sheet on phones, else link download */
@@ -336,13 +376,24 @@ $("cCode").onclick=()=>copy($("oCode").value,"คัดลอกรหัสแ�
 $("oLink").onfocus=$("oCode").onfocus=e=>e.target.select();
 $("fCode").onsubmit=e=>{e.preventDefault();const o=dec($("cIn").value);if(!o){$("cErr").textContent="รหัสไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง";return}
  $("dCode").close();loadCustom(o)};
-function loadCustom(o){newGame(o.w,"custom",{n:o.n?String(o.n).slice(0,24):"",h:o.h?String(o.h).slice(0,80):"",r:!!o.r});syncBar();toast(`ปริศนา ${o.w.length} กระดาน คำยาว ${o.w[0].length} ตัว`)}
+function loadCustom(o){newGame(o.w,"custom",{n:o.n?String(o.n).slice(0,24):"",h:o.h?String(o.h).slice(0,80):"",r:!!o.r,l:o.l?String(o.l).slice(0,60):""});syncBar();
+ if(o.g){G.guesses=o.g.slice();render();if(over())setTimeout(openShareImg,400);return}
+ toast(`ปริศนา ${o.w.length} กระดาน คำยาว ${o.w[0].length} ตัว`)}
 function clearHash(){if(location.hash){try{history.replaceState(null,"",location.pathname+location.search)}catch(x){ignoreHash=true;location.hash=""}}}
 function fromHash(){const o=location.hash.length>1&&dec(location.hash.slice(1));if(o){loadCustom(o);return true}return false}
 window.addEventListener("hashchange",()=>{if(ignoreHash){ignoreHash=false;return}fromHash()});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(G){layout()}},100)});
 
-if(!fromHash())startStd();
+/* home + theme */
+function goHome(){document.querySelectorAll("dialog[open]").forEach(d=>d.close());clearHash();kind="daily";startStd();window.scrollTo(0,0)}
+$("bHome").onclick=goHome;$("homeT").onclick=e=>{e.preventDefault();goHome()};
+function setUi(m){document.documentElement.dataset.ui=m;$("bTheme").textContent=m==="dark"?"ธีมสว่าง":"ธีมมืด";$("bTheme").setAttribute("aria-pressed",m==="dark")}
+let ui=store.get("tsd-ui");if(ui!=="dark"&&ui!=="light")ui=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";setUi(ui);
+$("bTheme").onclick=()=>{ui=ui==="dark"?"light":"dark";store.set("tsd-ui",ui);setUi(ui)};
+
+const qr=(()=>{try{return new URLSearchParams(location.search).get("r")}catch(e){return null}})(),qo=qr&&dec(qr);
+if(qo){try{history.replaceState(null,"",location.pathname+"#"+qr)}catch(e){}loadCustom(qo)}
+else if(!fromHash())startStd();
 }
 </script>
 </body>
