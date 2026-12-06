@@ -324,10 +324,12 @@ const fname=()=>"tayasap-"+today()+".png";
 $("shSave").onclick=async()=>{if(!imgBlob)return;
  if(DL){try{await DL.save({filename:fname(),data:imgBlob});toast("บันทึกรูปแล้ว")}catch(e){if(e&&e.code!=="declined")toast("บันทึกไม่ได้ในหน้านี้ ลองเปิดเว็บ "+SITE)}return}
  const file=new File([imgBlob],fname(),{type:"image/png"});
- if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
+ /* iPhone/iPad: share sheet has "Save Image"; Android/desktop: real file download via blob: URL (data: URLs fail on Android Chrome) */
+ if(/iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
   try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==="AbortError")return}}
- const a=document.createElement("a");a.href=$("shImg").src;a.download=fname();document.body.append(a);a.click();a.remove();
- toast(inFrame?"ถ้าไฟล์ไม่ลง ลองเปิดเว็บ "+SITE:"บันทึกรูปแล้ว ดูในโฟลเดอร์ดาวน์โหลด")};
+ const u=URL.createObjectURL(imgBlob),a=document.createElement("a");a.href=u;a.download=fname();a.rel="noopener";a.style.display="none";
+ document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},60000);
+ toast(inFrame?"ถ้าไฟล์ไม่ลง ลองเปิดเว็บ "+SITE:ANDROID?"กำลังดาวน์โหลด ดูแถบแจ้งเตือน หรือโฟลเดอร์ Download ในแกลเลอรี":"บันทึกรูปแล้ว ดูในโฟลเดอร์ดาวน์โหลด")};
 $("shCopy").onclick=async()=>{if(!imgBlob)return;
  try{if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)throw 0;
   await navigator.clipboard.write([new ClipboardItem({"image/png":Promise.resolve(imgBlob)})]);toast("คัดลอกรูปแล้ว วางในแชทได้เลย")}
