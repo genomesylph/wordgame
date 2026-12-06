@@ -216,7 +216,8 @@ function press(k){if(!G||over()||document.querySelector("dialog[open]"))return;
  if(k==="Backspace"){cur=cur.slice(0,-1);render();return}
  if(/^[A-Z]$/.test(k)&&cur.length<G.len){cur+=k;render()}}
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,select,dialog"))return;
- const k=e.key==="Enter"||e.key==="Backspace"?e.key:e.key.length===1?e.key.toUpperCase():"";if(k){if(k==="Enter")e.preventDefault();press(k)}});
+ const c=e.code||"",k=c==="Enter"||c==="NumpadEnter"||e.key==="Enter"?"Enter":c==="Backspace"||e.key==="Backspace"?"Backspace":/^Key[A-Z]$/.test(c)?c.slice(3):/^[a-z]$/i.test(e.key)?e.key.toUpperCase():"";
+ if(k){e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();press(k)}});
 $("kb").addEventListener("click",e=>{const b=e.target.closest("[data-key]");if(b){press(b.dataset.key);b.blur()}});
 $("segKind").onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;clearHash();startStd()};
 $("segN").onclick=e=>{const b=e.target.closest("button");if(!b)return;N=+b.dataset.n;if(G.src==="custom")kind="daily";clearHash();startStd()};
