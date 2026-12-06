@@ -5,87 +5,84 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ทายศัพท์ หลายกระดาน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: playful, quick, friendly Thai classroom game.
-   IDEA: a printer's case of wooden letter blocks; each guess is a line of set type.
-   PICTURE: the boards themselves, chunky tiles with a pressed shadow edge.
-   COLOUR and TYPE: deep plum housing, teal = right spot, orange = in word; Mitr for Thai + Latin.
-   LAYOUT: slim header, mode bar, boards, keyboard pinned below; dialogs for create / enter code. */
-/* THEME: black & gold luxury (one palette in every theme); tile result colours unchanged. */
-:root{color-scheme:dark;
---bg:#0a0907;--ink:#f2e8d0;--mute:#a8987a;
---house:#000;--houseInk:#f3d98b;
---gold:#d4af37;--gold2:#f6e3a1;--goldDk:#8a6d1f;
---goldG:linear-gradient(135deg,#8a6d1f 0%,#d4af37 30%,#f6e3a1 50%,#d4af37 70%,#8a6d1f 100%);
---tile:#14120e;--edge:#3b3222;
---ok:#16907e;--near:#e58a2e;--no:#3e3546;
---key:#1c1912;--card:#11100c}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: calm, minimal, friendly. IDEA: soft paper cards with pastel ink stamps.
+   PICTURE: the boards. COLOUR: near-white ground, lavender lead, mint = right spot, peach = in word.
+   TYPE: IBM Plex Sans Thai. LAYOUT: airy header, mode bar, boards, keyboard pinned below. */
+:root{color-scheme:light;
+--bg:#fbfafc;--ink:#3b3848;--mute:#9894a8;
+--lav:#b8a9ec;--lavSoft:#efebfc;--lavInk:#5b4b9e;--pink:#f8d7e1;
+--tile:#ffffff;--edge:#e6e3ee;
+--ok:#a8e0c8;--okInk:#1f4d3d;--near:#f9cfa6;--nearInk:#6b3a12;--no:#e3e1ea;--noInk:#8b879a;
+--key:#f1eff6;--card:#fff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse 120% 60% at 50% 0%,#1d180d 0%,var(--bg) 65%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Mitr,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-header{background:var(--house);color:var(--houseInk);padding:14px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid transparent;border-image:var(--goldG) 1;box-shadow:0 6px 30px rgba(212,175,55,.08)}
-h1{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.05;font-weight:600;background:var(--goldG);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em}
-h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);-webkit-text-fill-color:var(--mute);margin-top:4px;letter-spacing:0}
-.hb{display:flex;gap:8px;flex-wrap:wrap}
-.hb button{background:transparent;border:1px solid var(--goldDk);border-radius:999px;padding:8px 16px;min-height:44px;color:var(--gold2);transition:border-color .2s,background .2s}
-.hb button:hover{border-color:var(--gold);background:rgba(212,175,55,.08)}
-.hb button.main{background:var(--goldG);border-color:var(--gold);color:#1a1405;font-weight:500}
-.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:12px 14px 4px}
-.seg{display:inline-flex;background:var(--key);border:1px solid var(--edge);border-radius:999px;padding:3px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+header{padding:18px max(4vw,14px) 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.05;font-weight:600;color:var(--ink)}
+h1::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--lav);margin-right:.8em;vertical-align:.08em;box-shadow:.38em 0 0 var(--pink)}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:6px}
+.hb{display:flex;gap:6px;flex-wrap:wrap}
+.hb button{background:none;border:0;border-radius:999px;padding:8px 14px;min-height:44px;color:var(--mute)}
+.hb button:hover{background:var(--key);color:var(--ink)}
+.hb button.main{background:var(--lavSoft);color:var(--lavInk);font-weight:500}
+.hb button.main:hover{background:#e3ddfa}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:8px 14px 4px}
+.seg{display:inline-flex;background:var(--key);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;border-radius:999px;padding:6px 16px;min-height:40px;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--goldG);color:#1a1405;font-weight:500}
-.info{text-align:center;color:var(--mute);font-size:14px;padding:2px 14px 0}
-.banner{max-width:640px;margin:8px auto 0;background:var(--card);border:1px solid var(--goldDk);border-radius:12px;padding:10px 14px;text-align:center}
-.banner b{color:var(--gold2)}
-#wrap{padding:10px 10px 8px;flex:1}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(60,50,90,.12)}
+.info{text-align:center;color:var(--mute);font-size:14px;padding:4px 14px 0}
+.banner{max-width:640px;margin:10px auto 0;background:var(--lavSoft);border-radius:14px;padding:10px 14px;text-align:center;color:var(--lavInk)}
+.banner b{font-weight:600}
+#wrap{padding:12px 10px 10px;flex:1}
 #boards{display:grid;gap:calc(var(--t)*.5) calc(var(--t)*.6);justify-content:center;margin:0 auto}
-.bd{display:grid;gap:3px;padding:4px;border-radius:8px;transition:opacity .3s}
-.bd.done{opacity:.55}.bd.won{background:rgba(212,175,55,.08);box-shadow:inset 0 0 0 1px var(--goldDk)}
-.c{color:var(--gold2)}
-.row{display:grid;grid-template-columns:repeat(var(--len),var(--t));gap:3px}
-.c{width:var(--t);height:var(--t);display:grid;place-items:center;font-weight:600;font-size:calc(var(--t)*.52);text-transform:uppercase;background:var(--tile);border:2px solid var(--edge);border-radius:calc(var(--t)*.14);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
-.c.f{border-color:var(--gold);animation:pop .1s}
-.c.ok,.c.near,.c.no{color:#fff;border-color:transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.18)}
-.c.ok{background:var(--ok)}.c.near{background:var(--near)}.c.no{background:var(--no)}
+.bd{display:grid;gap:4px;padding:5px;border-radius:12px;transition:opacity .3s}
+.bd.done{opacity:.6}.bd.won{background:#eef9f3}
+.row{display:grid;grid-template-columns:repeat(var(--len),var(--t));gap:4px}
+.c{width:var(--t);height:var(--t);display:grid;place-items:center;font-weight:600;font-size:calc(var(--t)*.5);text-transform:uppercase;background:var(--tile);border:1.5px solid var(--edge);border-radius:calc(var(--t)*.22);color:var(--ink)}
+.c.f{border-color:var(--lav);animation:pop .1s}
+.c.ok,.c.near,.c.no{border-color:transparent}
+.c.ok{background:var(--ok);color:var(--okInk)}.c.near{background:var(--near);color:var(--nearInk)}.c.no{background:var(--no);color:var(--noInk)}
 .row.cur .c:not(.f){border-style:dashed}
 .shake{animation:shake .35s}
-@keyframes pop{50%{transform:scale(1.1)}}
+@keyframes pop{50%{transform:scale(1.08)}}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#kb{position:sticky;bottom:0;background:rgba(10,9,7,.94);padding:8px 6px 12px;border-top:1px solid transparent;border-image:var(--goldG) 1}
+#kb{position:sticky;bottom:0;background:rgba(251,250,252,.95);backdrop-filter:blur(6px);padding:10px 6px 12px}
 .kr{display:flex;justify-content:center;gap:5px;margin:0 auto 6px;max-width:560px}
-.k{position:relative;flex:1;height:52px;border:1px solid var(--edge);border-radius:8px;background:var(--key);color:var(--gold2);font-weight:500;font-size:17px;overflow:hidden;padding:0}
-.k:hover{border-color:var(--goldDk)}
-.k.w{flex:1.6;font-size:14px;background:var(--goldG);color:#1a1405;border-color:var(--gold)}
+.k{position:relative;flex:1;height:52px;border:0;border-radius:10px;background:var(--key);color:var(--ink);font-weight:500;font-size:17px;overflow:hidden;padding:0}
+.k:hover{background:#e9e6f1}
+.k.w{flex:1.6;font-size:14px;background:var(--lavSoft);color:var(--lavInk)}
 .k span{position:relative;z-index:1}
 .km{position:absolute;inset:0;display:grid}
 .km i.ok{background:var(--ok)}.km i.near{background:var(--near)}.km i.no{background:var(--no)}
-.k.solid{color:#fff}
-#res{max-width:640px;margin:10px auto 0;background:var(--card);border:1px solid var(--goldDk);border-radius:14px;padding:16px;text-align:center;box-shadow:0 10px 40px rgba(212,175,55,.1)}
-#res h2{margin:0 0 4px;font-size:26px;line-height:1.1;background:var(--goldG);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ans{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
-.ans span{padding:4px 10px;border-radius:8px;background:var(--key);font-weight:600;letter-spacing:.05em}
-.ans span.ok{background:var(--ok);color:#fff}
+.k.solid{color:var(--ink)}
+#res{max-width:640px;margin:12px auto 0;background:var(--card);border-radius:18px;padding:18px;text-align:center;box-shadow:0 4px 24px rgba(80,60,140,.08)}
+#res h2{margin:0 0 4px;font-size:26px;line-height:1.1;font-weight:600}
+.ans{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.ans span{padding:4px 12px;border-radius:999px;background:var(--key);font-weight:600;letter-spacing:.05em}
+.ans span.ok{background:var(--ok);color:var(--okInk)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.btn{border:1px solid var(--gold);border-radius:999px;padding:10px 18px;min-height:44px;background:var(--goldG);color:#1a1405;font-weight:500}
-.btn.alt{background:transparent;color:var(--gold2);border-color:var(--goldDk)}
-#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#000;color:var(--gold2);border:1px solid var(--gold);padding:8px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:var(--lav);color:#fff;font-weight:500}
+.btn:hover{filter:brightness(.96)}
+.btn.alt{background:var(--key);color:var(--ink)}
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
-dialog{border:1px solid var(--goldDk);border-radius:16px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-dialog::backdrop{background:rgba(0,0,0,.7)}
-.dl{padding:18px 18px 16px}
-.dl h2{margin:0 0 4px;font-size:22px;color:var(--gold2)}
+dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(60,40,110,.18)}
+dialog::backdrop{background:rgba(70,60,100,.25);backdrop-filter:blur(2px)}
+.dl{padding:20px 20px 18px}
+.dl h2{margin:0 0 4px;font-size:22px;font-weight:600}
 .dl p{margin:0 0 12px;color:var(--mute);font-size:14px}
-label{display:block;font-size:14px;margin:10px 0 4px}
-input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);min-height:44px}
+label{display:block;font-size:14px;margin:10px 0 4px;color:var(--mute)}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--edge);background:#fff;color:var(--ink);min-height:44px}
 .wi{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .wi input{text-transform:uppercase;letter-spacing:.1em;font-weight:600}
-.err{color:#d9473a;font-size:14px;min-height:20px;margin-top:6px}
-.out{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px dashed var(--goldDk)}
-.out b{color:var(--gold2)}
+.err{color:#c65a6e;font-size:14px;min-height:20px;margin-top:6px}
+.out{margin-top:12px;padding:12px;border-radius:14px;background:var(--lavSoft)}
+.out b{color:var(--lavInk)}
 .out input{font-size:13px;margin:6px 0}
 .small{font-size:13px;color:var(--mute)}
 @media(max-width:600px){.k{height:48px;font-size:15px}.k.w{font-size:12px}header{justify-content:center;text-align:center}}
@@ -135,8 +132,8 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
 
 <dialog id="dShare"><div class="dl">
   <h2>แชร์เป็นรูปภาพ</h2>
-  <img id="shImg" alt="รูปผลการเล่น แสดงคำที่ทายและสีของแต่ละช่อง" style="display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0 10px;background:#000">
-  <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="shAns" checked style="width:20px;min-height:20px;accent-color:#d4af37">แสดงคำตอบในรูป (เอาออกถ้าไม่อยากสปอยล์เพื่อน)</label>
+  <img id="shImg" alt="รูปผลการเล่น แสดงคำที่ทายและสีของแต่ละช่อง" style="display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0 10px;background:#f6f3fb;-webkit-touch-callout:default;user-select:auto">
+  <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="shAns" checked style="width:20px;min-height:20px;accent-color:#b8a9ec">แสดงคำตอบในรูป (เอาออกถ้าไม่อยากสปอยล์เพื่อน)</label>
   <div class="btns"><button class="btn" id="shNative" hidden>แชร์</button><button class="btn" id="shSave">บันทึกรูป</button><button class="btn alt" id="shCopy">คัดลอกรูป</button><button class="btn alt" data-close>ปิด</button></div>
   <p class="small" style="margin:10px 0 0;text-align:center">ถ้าปุ่มใช้ไม่ได้ คลิกขวาหรือกดค้างที่รูปเพื่อบันทึกได้เหมือนกัน</p>
 </div></dialog>
@@ -161,7 +158,7 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
 <dialog id="dHelp"><div class="dl">
   <h2>วิธีเล่น</h2>
   <p style="color:inherit;font-size:16px">พิมพ์คำแล้วกด "ส่ง" คำที่พิมพ์จะถูกใช้กับทุกกระดานพร้อมกัน ต้องทายทุกกระดานให้ถูกภายในจำนวนครั้งที่กำหนด</p>
-  <p style="color:inherit;font-size:16px"><b style="color:var(--ok)">เขียวอมฟ้า</b> = ตัวอักษรถูกและอยู่ตำแหน่งถูก<br><b style="color:var(--near)">ส้ม</b> = มีตัวอักษรนี้ แต่อยู่ผิดตำแหน่ง<br><b>เทา</b> = ไม่มีตัวอักษรนี้ในคำ</p>
+  <p style="color:inherit;font-size:16px"><b style="background:var(--ok);color:var(--okInk);padding:0 8px;border-radius:6px">เขียวมิ้นต์</b> = ตัวอักษรถูกและอยู่ตำแหน่งถูก<br><b style="background:var(--near);color:var(--nearInk);padding:0 8px;border-radius:6px">ส้มพีช</b> = มีตัวอักษรนี้ แต่อยู่ผิดตำแหน่ง<br><b style="background:var(--no);color:var(--noInk);padding:0 8px;border-radius:6px">เทา</b> = ไม่มีตัวอักษรนี้ในคำ</p>
   <p style="color:inherit;font-size:16px">แป้นพิมพ์จะแบ่งสีเป็นช่องเล็ก ๆ ตามตำแหน่งกระดาน ช่องซ้ายบนคือกระดานแรก โหมดประจำวันทุกคนได้คำเดียวกันในวันเดียวกัน</p>
   <p style="color:inherit;font-size:16px">คำที่ทายต้องเป็นคำภาษาอังกฤษที่มีอยู่จริง (พจนานุกรมกว่า 115,000 คำ) ส่วนคำตอบเลือกจากคำที่ใช้บ่อย</p>
   <div class="btns"><button class="btn" data-close>เข้าใจแล้ว</button></div>
@@ -246,44 +243,55 @@ $("sCopyL").onclick=()=>copy($("sLink").value,"คัดลอกลิงก์
 $("sCopyC").onclick=()=>copy($("sCode").value,"คัดลอกรหัสแล้ว");
 $("sLink").onfocus=$("sCode").onfocus=e=>e.target.select();
 async function drawImg(showAns){
- try{await Promise.all([document.fonts.load("600 32px Mitr"),document.fonts.load("400 16px Mitr")])}catch(e){}
+ const FAM='"IBM Plex Sans Thai"';try{await Promise.all([document.fonts.load(`600 32px ${FAM}`),document.fonts.load(`400 16px ${FAM}`),document.fonts.load(`500 16px ${FAM}`)])}catch(e){}
  const n=G.words.length,cols=n===1?1:n===2?2:n===4?2:4,t=n<=2?52:n===4?42:32,gap=Math.round(t*.12),bgap=Math.round(t*.7),pad=40;
  const rowsOf=b=>{const s=solvedAt(b);return s>=0?s+1:G.guesses.length};
  const maxR=Math.max(1,...G.words.map((w,b)=>rowsOf(b)));
  const bw=G.len*t+(G.len-1)*gap,bh=maxR*t+(maxR-1)*gap,brows=Math.ceil(n/cols);
  const gridW=cols*bw+(cols-1)*bgap,gridH=brows*bh+(brows-1)*bgap;
- const W=Math.max(gridW+pad*2,460),headH=120,ansH=showAns?64:16,footH=48,H=headH+gridH+ansH+footH;
+ const W=Math.max(gridW+pad*2,460),headH=134,ansH=showAns?64:16,footH=48,H=headH+gridH+ansH+footH;
  const cv=document.createElement("canvas"),S=2;cv.width=W*S;cv.height=H*S;const x=cv.getContext("2d");x.scale(S,S);
- const F=(w,s)=>`${w} ${s}px Mitr, system-ui, sans-serif`;
+ const F=(w,s)=>`${w} ${s}px ${FAM}, system-ui, sans-serif`;
  const rr=(X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)};
- x.fillStyle="#0a0907";x.fillRect(0,0,W,H);
- const rg=x.createRadialGradient(W/2,0,10,W/2,0,Math.max(W,H)*.8);rg.addColorStop(0,"#241d0e");rg.addColorStop(1,"rgba(10,9,7,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
- const gold=(x0,x1)=>{const g=x.createLinearGradient(x0,0,x1,0);g.addColorStop(0,"#8a6d1f");g.addColorStop(.3,"#d4af37");g.addColorStop(.5,"#f6e3a1");g.addColorStop(.7,"#d4af37");g.addColorStop(1,"#8a6d1f");return g};
- x.strokeStyle=gold(0,W);x.lineWidth=1.5;rr(12,12,W-24,H-24,14);x.stroke();
+ x.fillStyle="#f6f3fb";x.fillRect(0,0,W,H);
+ x.fillStyle="#ffffff";rr(14,14,W-28,H-28,22);x.fill();
+ x.fillStyle="#b8a9ec";x.beginPath();x.arc(W/2-82,52,8,0,7);x.fill();x.fillStyle="#f8d7e1";x.beginPath();x.arc(W/2-68,52,8,0,7);x.fill();
  x.textAlign="center";x.textBaseline="alphabetic";
- x.font=F(600,36);x.fillStyle=gold(W/2-110,W/2+110);x.fillText("ทายศัพท์",W/2,64);
+ x.font=F(600,34);x.fillStyle="#3b3848";x.fillText("ทายศัพท์",W/2+10,64);
  const won=G.words.every((w,b)=>solvedAt(b)>=0),k=G.words.filter((w,b)=>solvedAt(b)>=0).length;
- const lbl=G.src==="daily"?"ประจำวัน "+today():G.src==="custom"?(G.meta.n?"ปริศนาจาก "+G.meta.n:"ปริศนาจากเพื่อน"):"ฝึกเล่น";
- x.font=F(400,16);x.fillStyle="#a8987a";x.fillText(`${n} กระดาน · ${lbl}`,W/2,90);
- x.font=F(500,17);x.fillStyle="#f6e3a1";x.fillText(won?`ทายถูกครบใน ${G.guesses.length}/${G.max} ครั้ง`:`ทายถูก ${k}/${n} กระดาน`,W/2,112);
- const COL={ok:"#16907e",near:"#e58a2e",no:"#3e3546"},x0=(W-gridW)/2,y0=headH+8;
+ const lbl=G.src==="daily"?"ประจำวัน "+today():G.src==="custom"?(G.meta.r?(G.meta.n?"โจทย์เดียวกับที่ "+G.meta.n+" เล่น":"โจทย์จากเพื่อน"):G.meta.n?"ปริศนาจาก "+G.meta.n:"ปริศนาจากเพื่อน"):"ฝึกเล่น";
+ x.font=F(400,16);x.fillStyle="#9894a8";x.fillText(`${n} กระดาน · ${lbl}`,W/2,90);
+ x.font=F(500,17);x.fillStyle="#5b4b9e";x.fillText(won?`ทายถูกครบใน ${G.guesses.length}/${G.max} ครั้ง`:`ทายถูก ${k}/${n} กระดาน`,W/2,112);
+ const COL={ok:"#a8e0c8",near:"#f9cfa6",no:"#e3e1ea"},INK={ok:"#1f4d3d",near:"#6b3a12",no:"#8b879a"},x0=(W-gridW)/2,y0=headH+8;
  G.words.forEach((w,b)=>{const bx=x0+(b%cols)*(bw+bgap),by=y0+Math.floor(b/cols)*(bh+bgap),s=solvedAt(b);
-  if(n>1){x.strokeStyle=s>=0?"#d4af37":"#3b3222";x.lineWidth=s>=0?1.5:1;rr(bx-7,by-7,bw+14,bh+14,8);x.stroke()}
+  if(n>1){x.fillStyle=s>=0?"#eef9f3":"#f7f6fa";rr(bx-8,by-8,bw+16,bh+16,14);x.fill()}
   for(let r=0;r<rowsOf(b);r++){const g=G.guesses[r],sc=score(g,w);
    for(let i=0;i<G.len;i++){const tx=bx+i*(t+gap),ty=by+r*(t+gap);
-    x.fillStyle=COL[sc[i]];rr(tx,ty,t,t,t*.14);x.fill();
-    x.fillStyle="rgba(0,0,0,.2)";x.fillRect(tx+2,ty+t-4,t-4,3);
-    x.fillStyle="#fff";x.font=F(600,Math.round(t*.52));x.textBaseline="middle";x.fillText(g[i],tx+t/2,ty+t/2+1);x.textBaseline="alphabetic"}}
-  if(s<0&&!rowsOf(b)){x.fillStyle="#a8987a";x.font=F(400,14);x.fillText("—",bx+bw/2,by+t/2)}});
- if(showAns){x.font=F(500,18);x.fillStyle="#f6e3a1";x.fillText("คำตอบ: "+G.words.join(" · "),W/2,headH+gridH+48)}
- x.font=F(400,14);x.fillStyle="#a8987a";x.fillText(SITE,W/2,H-28);
+    x.fillStyle=COL[sc[i]];rr(tx,ty,t,t,t*.22);x.fill();
+    x.fillStyle=INK[sc[i]];x.font=F(600,Math.round(t*.5));x.textBaseline="middle";x.fillText(g[i],tx+t/2,ty+t/2+1);x.textBaseline="alphabetic"}}
+  if(s<0&&!rowsOf(b)){x.fillStyle="#9894a8";x.font=F(400,14);x.fillText("—",bx+bw/2,by+t/2)}});
+ if(showAns){x.font=F(500,18);x.fillStyle="#5b4b9e";x.fillText("คำตอบ: "+G.words.join(" · "),W/2,headH+gridH+48)}
+ x.font=F(400,14);x.fillStyle="#9894a8";x.fillText(SITE,W/2,H-28);
  return new Promise(res=>cv.toBlob(bl=>res({bl,url:cv.toDataURL("image/png")}),"image/png"))}
 async function refreshImg(){$("shImg").style.opacity=.4;const r=await drawImg($("shAns").checked);imgBlob=r.bl;$("shImg").src=r.url;$("shImg").style.opacity=1}
 function openShareImg(){$("shNative").hidden=!(navigator.canShare&&navigator.canShare({files:[new File([new Blob()],"a.png",{type:"image/png"})]}));$("dShare").showModal();refreshImg()}
 $("shAns").onchange=refreshImg;
 $("shNative").onclick=()=>{if(!imgBlob)return;navigator.share({files:[new File([imgBlob],"tayasap.png",{type:"image/png"})],text:shareText()}).catch(()=>{})};
-$("shSave").onclick=()=>{if(!imgBlob)return;const a=document.createElement("a");a.href=URL.createObjectURL(imgBlob);a.download="tayasap-"+Date.now()+".png";document.body.append(a);a.click();a.remove();toast("กำลังบันทึกรูป")};
-$("shCopy").onclick=()=>{if(!imgBlob)return;try{navigator.clipboard.write([new ClipboardItem({"image/png":imgBlob})]).then(()=>toast("คัดลอกรูปแล้ว วางในแชทได้เลย"),()=>toast("คัดลอกไม่ได้ ลองคลิกขวาที่รูปแล้วเลือกคัดลอก"))}catch(e){toast("เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ลองคลิกขวาที่รูปแทน")}};
+/* save: claude.ai viewer -> downloads capability; normal site -> share sheet on phones, else link download */
+let DL=null;try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+const fname=()=>"tayasap-"+today()+".png";
+$("shSave").onclick=async()=>{if(!imgBlob)return;
+ if(DL){try{await DL.save({filename:fname(),data:imgBlob});toast("บันทึกรูปแล้ว")}catch(e){if(e&&e.code!=="declined")toast("บันทึกไม่ได้ในหน้านี้ ลองเปิดเว็บ "+SITE)}return}
+ const file=new File([imgBlob],fname(),{type:"image/png"});
+ if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==="AbortError")return}}
+ const a=document.createElement("a");a.href=$("shImg").src;a.download=fname();document.body.append(a);a.click();a.remove();
+ toast(inFrame?"ถ้าไฟล์ไม่ลง ลองเปิดเว็บ "+SITE:"บันทึกรูปแล้ว ดูในโฟลเดอร์ดาวน์โหลด")};
+$("shCopy").onclick=async()=>{if(!imgBlob)return;
+ try{if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)throw 0;
+  await navigator.clipboard.write([new ClipboardItem({"image/png":Promise.resolve(imgBlob)})]);toast("คัดลอกรูปแล้ว วางในแชทได้เลย")}
+ catch(e){toast("เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ใช้ปุ่มบันทึกรูปแทน")}};
 
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1800)}
 function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>toast("คัดลอกไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง"))}
