@@ -96,13 +96,42 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 16px 120px}
 </main>
 
 <style>
-#gra{display:none}
-.soon{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 20px;text-align:center;margin-top:14px}
-.soon .hz{font-size:54px;color:var(--seal)}
+#gra{display:none;padding-bottom:40px}
+.gsum{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:8px 2px}
+.lvh{display:flex;align-items:baseline;gap:8px;margin:22px 2px 8px}
+.lvh h2{margin:0;font-size:20px}.lvh span{font-size:13px;color:var(--mute)}
+.path{display:grid;gap:8px}
+.st{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;min-height:60px;padding:10px 14px}
+.st .no{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--chip);color:var(--mute)}
+.st .tx{flex:1;line-height:1.35}.st .tx small{display:block;color:var(--mute);font-size:12px}
+.st.open{border-color:var(--seal)}.st.open .no{background:var(--seal);color:#fff}
+.st.done .no{background:var(--okSoft);color:var(--ok)}
+.st.lock{opacity:.55;cursor:not-allowed}
+.st.exam{background:var(--sealSoft);border-style:dashed}
+.st .stamp{flex:none;font-size:12px;color:var(--ok);font-weight:600}
+.back{border:0;background:none;color:var(--mute);min-height:44px;padding:0;font-size:15px}
+.les h2{font-size:24px;line-height:1.2;margin:4px 0 10px}
+.pat{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:12px;padding:12px 14px;font-size:18px;margin-bottom:12px}
+.les p.d{font-size:16px;margin:0 0 16px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.ex .z{font-size:22px;line-height:1.4}
+.pyt{display:inline-block;margin-top:2px;border:0;background:var(--chip);border-radius:8px;padding:2px 10px;min-height:30px;font-size:14px;color:var(--mute)}
+.pyt.on{background:none;color:var(--seal);padding-left:0}
+.ex .th{color:var(--mute);font-size:15px;margin-top:2px}
+.go{width:100%;border:0;border-radius:14px;min-height:52px;background:var(--seal);color:#fff;font-weight:600;font-size:16px;margin-top:12px}
+.go.alt{background:var(--chip);color:var(--ink)}
+.qh{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:4px 2px 8px}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px;text-align:center}
+.qbox .z{font-size:26px;line-height:1.45}
+.qbox .ins{font-size:18px;font-weight:600}
+.qbox .hint{color:var(--mute);font-size:15px;margin-top:6px}
+.fb{margin-top:10px;font-weight:600;min-height:24px;text-align:center}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.res{text-align:center;padding:24px 10px}
+.res .big{font-size:56px;font-weight:600;line-height:1}
+.res .sealbig{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:16px;background:var(--seal);color:#fff;font-size:44px;transform:rotate(-6deg);margin-bottom:10px}
 </style>
-<main id="gra">
-  <div class="soon"><div class="hz">语法</div><p><b>บทเรียนไวยากรณ์ HSK 1–6</b><br>กำลังเตรียมด่านเรียนและข้อสอบ จะเปิดให้ใช้เร็วๆ นี้</p></div>
-</main>
+<main id="gra"><div id="gv"></div></main>
 
 <div class="dock" id="dock"><div>
   <button class="spk" id="bSpk" aria-label="ฟังเสียงอ่าน"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -136,6 +165,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <textarea id="bkIn" placeholder="วางรหัสสำรองที่นี่"></textarea>
   <div class="row"><button class="btn" id="bImp">กู้คืน</button></div>
   <hr>
+  <b>ด่านไวยากรณ์</b>
+  <p>ถ้ามีพื้นฐานอยู่แล้ว เปิดทุกด่านได้โดยไม่ต้องผ่านตามลำดับ</p>
+  <div class="row"><button class="btn" id="bUnlock"></button></div>
+  <hr>
   <div class="row"><button class="btn warn" id="bReset">ล้างความคืบหน้าคำศัพท์</button><button class="btn red" id="bClose" style="margin-left:auto">ปิด</button></div>
 </dialog>
 <div id="toast" role="status"></div>
@@ -153,9 +186,9 @@ const LK="hsk-progress-v1";
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LK)||"null");if(s&&s.v)return s}catch(e){}return null}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}}
 function merge(a,b){ // keep, per word, the record with more attempts
-  const o={v:{...a.v},lv:(b.t||0)>(a.t||0)?b.lv:a.lv,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
+  const nb=(b.t||0)>(a.t||0);const o={v:{...a.v},lv:nb?b.lv:a.lv,ua:nb?b.ua:a.ua,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
   for(const k in b.v){const x=o.v[k],y=b.v[k];if(!x||(y[1]+y[2])>(x[1]+x[2]))o.v[k]=y}
-  for(const k in (b.g||{})){if(!o.g[k]||(b.g[k].s||0)>(o.g[k].s||0))o.g[k]=b.g[k]}
+  for(const k in (b.g||{})){const x=o.g[k]||{},y=b.g[k];o.g[k]={s:Math.max(x.s||0,y.s||0),p:!!(x.p||y.p)}}
   return o}
 let dbRef=null,dirty=false,writing=false,wt;
 function setSync(t){$("sync").textContent=t}
@@ -170,7 +203,7 @@ async function initCloud(){
     const tm=setTimeout(()=>setSync("ยังโหลดจากบัญชีไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน"),10000);
     const snap=await dbRef.get();clearTimeout(tm);
     const d=snap&&(snap.data?snap.data():snap);
-    if(d&&d.p){try{P=merge(P,JSON.parse(d.p));saveLocal();renderLv();next()}catch(e){}}
+    if(d&&d.p){try{P=merge(P,JSON.parse(d.p));saveLocal();renderLv();next();if(GR&&gView.v==="list")gList()}catch(e){}}
     setSync("ซิงก์กับบัญชี Claude แล้ว");queueSave();
   }catch(e){dbRef=null;setSync("บันทึกความคืบหน้าไว้ในเครื่องนี้")}
 }
@@ -240,16 +273,79 @@ addEventListener("keydown",e=>{if($("dSet").open||$("voc").style.display==="none
   if(/^[1-4]$/.test(e.key)&&!answered){const b=$("ch").children[+e.key-1];if(b)b.click()}
   else if(e.key==="Enter"||e.key===" "){e.preventDefault();$("bAns").click()}else if(e.key==="p")$("bPy").click()});
 
+/* ---------- grammar ---------- */
+let GR=null,gView={v:"list"},gq=null;
+const EXN=10,PASS_EX=.8;
+const gp=id=>P.g[id]||{};
+const lvLessons=lv=>GR.filter(x=>x.lv===lv);
+const examPassed=lv=>!!gp("x"+lv).p;
+function unlocked(item){ // lesson object or {exam:lv}
+  if(P.ua)return true;
+  if(item.exam){return lvLessons(item.exam).every(x=>gp(x.id).p)}
+  const L=lvLessons(item.lv),i=L.indexOf(item);
+  if(i>0)return !!gp(L[i-1].id).p;
+  return item.lv===1||examPassed(item.lv-1)}
+function zh(s){return `<span class="hz">${esc(s)}</span>`}
+function gList(){
+  const done=GR.filter(x=>gp(x.id).p).length;
+  let h=`<div class="gsum"><span>ผ่านแล้ว ${done} / ${GR.length} ด่าน</span><span>ผ่านด่านละ 2 ใน 3 ข้อ</span></div>`;
+  for(let lv=1;lv<=6;lv++){const L=lvLessons(lv),d=L.filter(x=>gp(x.id).p).length;
+    h+=`<div class="lvh"><h2>HSK ${lv}</h2><span>${d}/${L.length} ด่าน${examPassed(lv)?" · สอบผ่านแล้ว":""}</span></div><div class="path">`;
+    L.forEach((x,i)=>{const u=unlocked(x),p=gp(x.id).p,cls=p?"done":u?"open":"lock";
+      h+=`<button class="st ${cls}" data-id="${x.id}" ${u?"":"aria-disabled=\"true\""}><span class="no">${p?"✓":i+1}</span><span class="tx">${esc(x.t)}<small class="hz">${esc(x.p)}</small></span>${p?`<span class="stamp">${gp(x.id).s}/${x.q.length}</span>`:""}</button>`});
+    const u=unlocked({exam:lv}),xp=gp("x"+lv);
+    h+=`<button class="st exam ${u?"open":"lock"}" data-ex="${lv}" ${u?"":"aria-disabled=\"true\""}><span class="no hz">考</span><span class="tx">ข้อสอบรวม HSK ${lv}<small>${EXN} ข้อ ต้องได้ ${Math.round(EXN*PASS_EX)} ข้อขึ้นไป${lv<6?" เพื่อปลดล็อก HSK "+(lv+1):""}</small></span>${xp.p?`<span class="stamp">${xp.s}/${EXN}</span>`:""}</button></div>`}
+  $("gv").innerHTML=h}
+function gLesson(x){
+  $("gv").innerHTML=`<div class="les"><button class="back" data-back>‹ กลับไปหน้ารวมด่าน</button>
+  <div class="qh"><span>HSK ${x.lv} · ด่าน ${x.id.split("-")[1]}</span>${gp(x.id).p?`<span>ผ่านแล้ว ${gp(x.id).s}/${x.q.length}</span>`:""}</div>
+  <h2>${esc(x.t)}</h2><div class="pat hz">${esc(x.p)}</div><p class="d">${esc(x.d)}</p>
+  ${x.e.map(e=>`<div class="ex"><div class="z hz">${esc(e[0])}</div><button class="pyt" data-py="${esc(e[1])}">พินอิน</button><div class="th">${esc(e[2])}</div></div>`).join("")}
+  <button class="go" data-quiz="${x.id}">ทำแบบทดสอบ (${x.q.length} ข้อ)</button></div>`;scrollTo(0,0)}
+function startQuiz(qs,meta){gq={qs:qs.map(q=>{const o=q[3].map((t,i)=>({t,ok:i===q[4]}));return{q,o:shuffle(o)}}),i:0,s:0,meta};gQ()}
+function gQ(){const it=gq.qs[gq.i],q=it.q,isZh=/[\u4e00-\u9fff]/.test(q[0]);
+  $("gv").innerHTML=`<button class="back" data-back>‹ ออก</button><div class="qh"><span>${esc(gq.meta.title)}</span><span>ข้อ ${gq.i+1} / ${gq.qs.length}</span></div>
+  <div class="qbox">${isZh?`<div class="z hz">${esc(q[0])}</div>${q[1]?`<button class="pyt" data-py="${esc(q[1])}">พินอิน</button>`:""}`:`<div class="ins">${esc(q[0])}</div>`}${q[2]?`<div class="hint">${esc(q[2])}</div>`:""}</div>
+  <div class="ch" id="gch">${it.o.map((o,i)=>`<button data-i="${i}" class="${/[\u4e00-\u9fff]/.test(o.t)?"hz":""}">${esc(o.t)}</button>`).join("")}</div><div class="fb" id="gfb"></div><div id="gnx"></div>`}
+function gAnswer(i){const it=gq.qs[gq.i];if(it.done)return;it.done=true;const ok=it.o[i].ok;if(ok)gq.s++;
+  [...$("gch").children].forEach((b,j)=>{b.disabled=true;if(it.o[j].ok)b.classList.add("ok");else if(j===i)b.classList.add("bad");else b.classList.add("dim")});
+  $("gfb").className="fb "+(ok?"ok":"bad");$("gfb").textContent=ok?"ถูกต้อง":"ยังไม่ถูก คำตอบที่ถูกคือ "+it.o.find(o=>o.ok).t;
+  $("gnx").innerHTML=`<button class="go">${gq.i+1<gq.qs.length?"ข้อต่อไป":"ดูผล"}</button>`}
+function gResult(){const n=gq.qs.length,m=gq.meta,need=m.exam?Math.round(n*PASS_EX):Math.ceil(n*2/3),pass=gq.s>=need;
+  const old=gp(m.id);P.g[m.id]={s:Math.max(old.s||0,gq.s),p:!!old.p||pass};queueSave();
+  let nextBtn="";
+  if(pass&&!m.exam){const L=lvLessons(m.lv),i=L.findIndex(x=>x.id===m.id);nextBtn=i+1<L.length?`<button class="go" data-id="${L[i+1].id}">ไปด่านถัดไป</button>`:`<button class="go" data-ex="${m.lv}">ไปทำข้อสอบรวม HSK ${m.lv}</button>`}
+  if(pass&&m.exam&&m.lv<6)nextBtn=`<button class="go" data-id="${lvLessons(m.lv+1)[0].id}">เริ่ม HSK ${m.lv+1}</button>`;
+  $("gv").innerHTML=`<div class="res">${pass?`<div class="sealbig hz">过</div>`:""}<div class="big">${gq.s}/${n}</div>
+  <p>${pass?(m.exam?`สอบผ่าน HSK ${m.lv} แล้ว`:"ผ่านด่านนี้แล้ว"):`ต้องได้อย่างน้อย ${need} ข้อจึงจะผ่าน ลองทบทวนแล้วทำใหม่`}</p>
+  ${nextBtn}<button class="go alt" data-retry>ทำอีกครั้ง</button>${m.exam?"":`<button class="go alt" data-id="${m.id}">ทบทวนบทเรียน</button>`}<button class="go alt" data-back>กลับไปหน้ารวมด่าน</button></div>`;scrollTo(0,0)}
+function openLesson(id){const x=GR.find(g=>g.id===id);if(!x)return;if(!unlocked(x)){toast("ต้องผ่านด่านก่อนหน้าก่อน");return}gView={v:"lesson",id};gLesson(x)}
+function openExam(lv){if(!unlocked({exam:lv})){toast("ต้องผ่านทุกด่านของ HSK "+lv+" ก่อน");return}
+  const pool=shuffle(lvLessons(lv).flatMap(x=>x.q)).slice(0,EXN);gView={v:"quiz"};startQuiz(pool,{id:"x"+lv,lv,exam:true,title:"ข้อสอบรวม HSK "+lv});scrollTo(0,0)}
+$("gv").onclick=e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.classList.contains("pyt")){t.textContent=t.classList.toggle("on")?t.dataset.py:"พินอิน";return}
+  if(t.dataset.back!==undefined){gView={v:"list"};gList();return}
+  if(t.dataset.retry!==undefined){const m=gq.meta;if(m.exam)openExam(m.lv);else startQuiz(GR.find(x=>x.id===m.id).q,m);return}
+  if(t.dataset.quiz){const x=GR.find(g=>g.id===t.dataset.quiz);startQuiz(x.q,{id:x.id,lv:x.lv,title:x.t});scrollTo(0,0);return}
+  if(t.dataset.id){openLesson(t.dataset.id);return}
+  if(t.dataset.ex){openExam(+t.dataset.ex);return}
+  if(t.dataset.i!==undefined){gAnswer(+t.dataset.i);return}
+  if(t.parentElement&&t.parentElement.id==="gnx"){gq.i++;if(gq.i<gq.qs.length)gQ();else gResult()}};
+function loadGrammar(){if(GR){if(gView.v==="list")gList();return}
+  $("gv").innerHTML=`<div class="empty">กำลังโหลดบทเรียน…</div>`;
+  fetch("grammar.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{GR=d;gList()}).catch(()=>{$("gv").innerHTML=`<div class="empty"><b>โหลดบทเรียนไม่สำเร็จ</b>ลองรีเฟรชหน้าอีกครั้ง</div>`})}
+
 /* ---------- tabs ---------- */
-function tab(g){$("tVoc").setAttribute("aria-selected",!g);$("tGra").setAttribute("aria-selected",g);
+function tab(g){if(g)loadGrammar();$("tVoc").setAttribute("aria-selected",!g);$("tGra").setAttribute("aria-selected",g);
   $("voc").style.display=g?"none":"block";$("gra").style.display=g?"block":"none";$("dock").style.display=g?"none":"block"}
-$("tVoc").onclick=()=>tab(false);$("tGra").onclick=()=>tab(true);
+$("tVoc").onclick=()=>{tab(false);try{localStorage.setItem('hsk-tab','v')}catch(e){}};$("tGra").onclick=()=>{tab(true);try{localStorage.setItem('hsk-tab','g')}catch(e){}};
 
 /* ---------- settings ---------- */
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 $("bSet").onclick=()=>{const all=Object.keys(P.v).length,m=Object.values(P.v).filter(r=>r[0]>=MASTER).length;
   $("setInfo").textContent=`ทายไปแล้ว ${all.toLocaleString()} คำ จำได้แล้ว ${m.toLocaleString()} คำ (ตอบถูกติดกัน ${MASTER} ครั้งจะไม่ถามคำนั้นอีก)`;
-  $("bkOut").value=enc(P);$("bkIn").value="";$("dSet").showModal()};
+  $("bkOut").value=enc(P);$("bkIn").value="";$("bUnlock").textContent=P.ua?"กลับไปปลดล็อกตามลำดับ":"ปลดล็อกทุกด่าน";$("dSet").showModal()};
+$("bUnlock").onclick=()=>{P.ua=!P.ua;queueSave();$("bUnlock").textContent=P.ua?"กลับไปปลดล็อกตามลำดับ":"ปลดล็อกทุกด่าน";if(GR&&gView.v==="list")gList();toast(P.ua?"เปิดทุกด่านแล้ว":"กลับไปปลดล็อกตามลำดับแล้ว")};
 $("bClose").onclick=()=>$("dSet").close();
 $("bCopy").onclick=()=>{const t=$("bkOut");(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast("คัดลอกรหัสแล้ว"),()=>{t.select();toast("เลือกข้อความแล้วคัดลอกเองได้เลย")})};
 $("bImp").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bkIn").value.trim()))));if(!o||!o.v)throw 0;
@@ -262,6 +358,7 @@ P=loadLocal()||P;renderLv();
 fetch("words.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{W=d;next()})
  .catch(()=>{$("card").innerHTML=`<div class="empty"><b>โหลดคำศัพท์ไม่สำเร็จ</b>ลองรีเฟรชหน้าอีกครั้ง</div>`});
 initCloud();
+try{if(localStorage.getItem('hsk-tab')==='g')tab(true)}catch(e){}
 }
 </script>
 </body>
