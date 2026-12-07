@@ -33,6 +33,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--seal);outlin
 .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;margin-right:auto}
 .seal{width:34px;height:34px;border-radius:8px;background:var(--seal);color:#fff;display:grid;place-items:center;font-size:20px;line-height:1}
 .ib{border:0;background:var(--chip);border-radius:999px;min-height:40px;padding:6px 14px;font-size:14px}
+.ib.in{background:var(--sealSoft);color:var(--seal);max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabs{display:flex;gap:4px;background:var(--chip);border-radius:999px;padding:4px;max-width:608px;width:calc(100% - 32px);margin:6px auto 0}
 .tabs button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;color:var(--mute);font-weight:500}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -40,6 +41,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--seal);outlin
 </style>
 <header class="top">
   <div class="logo"><span class="seal hz">汉</span>เรียนจีน HSK</div>
+  <button class="ib" id="bAcc" aria-haspopup="dialog" hidden>เข้าสู่ระบบ</button>
   <button class="ib" id="bSet" aria-haspopup="dialog">ตั้งค่า</button>
 </header>
 <div class="tabs" role="tablist">
@@ -208,6 +210,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .nod{color:var(--mute);font-size:14px;padding:12px 0}
 .src{font-size:12px;color:var(--mute);margin-top:12px}
 </style>
+<style>
+#dAcc form{display:grid;gap:10px;margin-top:4px}
+#dAcc label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#dAcc input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px}
+#dAcc input:focus{outline:2px solid var(--seal);outline-offset:1px}
+#dAcc .go{margin-top:4px}
+.lnk{border:0;background:none;color:var(--seal);min-height:44px;padding:0 4px;font-size:15px}
+.msg{min-height:20px;font-size:14px;margin:2px 0}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.acch{display:flex;align-items:center;gap:10px;margin-bottom:6px}.acch h2{flex:1;margin:0}
+</style>
+<dialog id="dAcc" aria-labelledby="aTitle"><div id="aBody"></div></dialog>
 <dialog id="dInfo" aria-labelledby="iTitle"><div id="iBody"></div></dialog>
 <div id="toast" role="status"></div>
 
@@ -230,10 +243,10 @@ function merge(a,b){ // keep, per word, the record with more attempts
   for(const k in b.v){const x=o.v[k],y=b.v[k];if(x&&x[0]>=MASTER&&y[0]<MASTER)continue;if(!x||(y[0]>=MASTER&&x[0]<MASTER)||(y[1]+y[2])>(x[1]+x[2]))o.v[k]=y}
   for(const k in (b.g||{})){const x=o.g[k]||{},y=b.g[k];o.g[k]={s:Math.max(x.s||0,y.s||0),p:!!(x.p||y.p)}}
   return o}
-let dbRef=null,dirty=false,writing=false,wt;
+let dbRef=null,dirty=false,writing=false,wt,syncName="บัญชี Claude";
 function setSync(t){$("sync").textContent=t}
 async function initCloud(){
-  if(!window.claude||!window.claude.use){setSync("บันทึกความคืบหน้าไว้ในเครื่องนี้");return}
+  if(!window.claude||!window.claude.use){if(!initAcc())setSync("บันทึกความคืบหน้าไว้ในเครื่องนี้");return}
   setSync("กำลังเชื่อมบัญชี Claude…");
   try{
     const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
@@ -249,7 +262,7 @@ async function initCloud(){
 }
 function queueSave(){P.t=Date.now();saveLocal();if(!dbRef)return;dirty=true;clearTimeout(wt);wt=setTimeout(flush,2500)}
 async function flush(){if(!dbRef||!dirty||writing)return;writing=true;dirty=false;
-  try{await dbRef.set({p:JSON.stringify(P),at:Date.now()});setSync("ซิงก์กับบัญชี Claude แล้ว")}
+  try{await dbRef.set({p:JSON.stringify(P),at:Date.now()});setSync("ซิงก์กับ"+syncName+" แล้ว")}
   catch(e){setSync("ซิงก์ไม่สำเร็จ จะลองใหม่");dirty=true}
   writing=false;if(dirty){clearTimeout(wt);wt=setTimeout(flush,4000)}}
 addEventListener("pagehide",()=>{saveLocal();flush()});
@@ -362,7 +375,7 @@ $("bPy").onclick=()=>{if(!cur)return;
   showPy=!showPy;$("cPy").className=showPy?"py":"py hide"};
 $("card").onclick=e=>{if(e.target.closest("#cWord,#cPy"))$("bPy").click()};
 $("bSpk").onclick=()=>{if(!cur||(step==="py"&&!answered))return;try{const u=new SpeechSynthesisUtterance(cur[0]);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("เบราว์เซอร์นี้อ่านออกเสียงไม่ได้")}};
-addEventListener("keydown",e=>{if($("dSet").open||$("dInfo").open||$("voc").style.display==="none")return;
+addEventListener("keydown",e=>{if($("dSet").open||$("dInfo").open||$("dAcc").open||$("voc").style.display==="none")return;
   if(/^[1-4]$/.test(e.key)&&!answered){const b=$("ch").children[+e.key-1];if(b)b.click()}
   else if(e.key==="Enter"||e.key===" "){e.preventDefault();$("bAns").click()}else if(e.key==="p")$("bPy").click()});
 
@@ -428,6 +441,88 @@ function loadGrammar(){if(GR){if(gView.v==="list")gList();return}
   $("gv").innerHTML=`<div class="empty">กำลังโหลดบทเรียน…</div>`;
   fetch("grammar.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{GR=d;gList()}).catch(()=>{$("gv").innerHTML=`<div class="empty"><b>โหลดบทเรียนไม่สำเร็จ</b>ลองรีเฟรชหน้าอีกครั้ง</div>`})}
 
+/* ---------- accounts (Firebase Auth + Firestore, GitHub Pages build only) ---------- */
+/* Paste the web app config from Firebase console > Project settings > Your apps */
+const FB_CONFIG=null;
+const FBV="10.14.1";
+let FB=null,me=null,aMode="in";
+const AERR={"auth/invalid-credential":"อีเมลหรือรหัสผ่านไม่ถูกต้อง","auth/wrong-password":"อีเมลหรือรหัสผ่านไม่ถูกต้อง","auth/user-not-found":"อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+  "auth/email-already-in-use":"อีเมลนี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน","auth/weak-password":"รหัสผ่านต้องยาวอย่างน้อย 6 ตัว","auth/invalid-email":"รูปแบบอีเมลไม่ถูกต้อง",
+  "auth/missing-password":"กรอกรหัสผ่านด้วย","auth/too-many-requests":"ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่","auth/network-request-failed":"เชื่อมต่ออินเทอร์เน็ตไม่ได้",
+  "auth/requires-recent-login":"กรุณาออกจากระบบแล้วเข้าใหม่ก่อนเปลี่ยนรหัสผ่าน"};
+const aErr=e=>AERR[e&&e.code]||"เกิดข้อผิดพลาด ลองใหม่อีกครั้ง";
+async function loadFB(){
+  if(window.HSK_FB_MOCK)return window.HSK_FB_MOCK;
+  const u=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
+  const [A,Au,F]=await Promise.all([import(u("app")),import(u("auth")),import(u("firestore"))]);
+  const app=A.initializeApp(FB_CONFIG),auth=Au.getAuth(app),db=F.getFirestore(app);auth.languageCode="th";
+  return{
+    onAuth:cb=>Au.onAuthStateChanged(auth,cb),
+    signIn:(e,p)=>Au.signInWithEmailAndPassword(auth,e,p),
+    signUp:(e,p)=>Au.createUserWithEmailAndPassword(auth,e,p),
+    reset:e=>Au.sendPasswordResetEmail(auth,e),
+    changePw:async(cur,nw)=>{const us=auth.currentUser;await Au.reauthenticateWithCredential(us,Au.EmailAuthProvider.credential(us.email,cur));await Au.updatePassword(us,nw)},
+    signOut:()=>Au.signOut(auth),
+    ref:uid=>{const d=F.doc(db,"progress",uid);return{get:async()=>{const x=await F.getDoc(d);return x.exists()?x.data():null},set:o=>F.setDoc(d,o)}}
+  }}
+function initAcc(){
+  if(!FB_CONFIG&&!window.HSK_FB_MOCK)return false;
+  $("bAcc").hidden=false;setSync("กำลังเชื่อมต่อ…");
+  loadFB().then(api=>{FB=api;FB.onAuth(onUser)}).catch(()=>{$("bAcc").hidden=true;setSync("บันทึกความคืบหน้าไว้ในเครื่องนี้")});
+  return true}
+async function onUser(u){
+  me=u||null;
+  if(!me){dbRef=null;$("bAcc").textContent="เข้าสู่ระบบ";$("bAcc").classList.remove("in");setSync("ยังไม่ได้เข้าสู่ระบบ · บันทึกไว้ในเครื่องนี้");if($("dAcc").open)accView();return}
+  $("bAcc").textContent=me.email.split("@")[0];$("bAcc").classList.add("in");
+  syncName="บัญชี "+me.email;setSync("กำลังโหลดความคืบหน้าจากบัญชี…");
+  const ref=FB.ref(me.uid);
+  try{
+    const d=await ref.get();let cloud=null;try{cloud=d&&d.p?JSON.parse(d.p):null}catch(e){}
+    /* progress made while signed out is adopted by the first account that signs in on this device;
+       progress that belongs to another account is never mixed in */
+    const local=(P.uid&&P.uid!==me.uid)?null:P;
+    P=cloud?(local?merge(local,upgrade(cloud)):upgrade(cloud)):(local||{v:{},vs:2,lv:[1],g:{},t:0});
+    P.uid=me.uid;P.fix1=1;dbRef=ref;saveLocal();renderLv();recent=[];next();if(GR&&gView.v==="list")gList();
+    setSync("ซิงก์กับ"+syncName+" แล้ว");dirty=true;flush();
+  }catch(e){dbRef=null;setSync("โหลดจากบัญชีไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน")}
+  if($("dAcc").open)accView()}
+function field(id,lab,type,ac){return`<label>${lab}<input id="${id}" type="${type}" autocomplete="${ac}" ${type==="email"?'inputmode="email" autocapitalize="off" spellcheck="false"':""} required></label>`}
+function accView(mode){if(mode)aMode=mode;const m=me?(aMode==="pw"?"pw":"me"):aMode;let h,t;
+  if(m==="in"){t="เข้าสู่ระบบ";h=`<form id="aF">${field("aE","อีเมล","email","username")}${field("aP","รหัสผ่าน","password","current-password")}<div class="msg" id="aM"></div><button class="go">เข้าสู่ระบบ</button></form>
+    <div class="row"><button class="lnk" data-v="forgot">ลืมรหัสผ่าน?</button><button class="lnk" data-v="up" style="margin-left:auto">สมัครใหม่</button></div>`}
+  else if(m==="up"){t="สมัครบัญชีใหม่";h=`<form id="aF">${field("aE","อีเมล","email","username")}${field("aP","ตั้งรหัสผ่าน (อย่างน้อย 6 ตัว)","password","new-password")}${field("aP2","พิมพ์รหัสผ่านอีกครั้ง","password","new-password")}<div class="msg" id="aM"></div><button class="go">สมัคร</button></form>
+    <p>ความคืบหน้าที่เล่นไว้ในเครื่องนี้จะย้ายเข้าบัญชีใหม่ให้</p><div class="row"><button class="lnk" data-v="in">มีบัญชีแล้ว เข้าสู่ระบบ</button></div>`}
+  else if(m==="forgot"){t="ลืมรหัสผ่าน";h=`<p>กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปให้</p><form id="aF">${field("aE","อีเมล","email","username")}<div class="msg" id="aM"></div><button class="go">ส่งลิงก์ตั้งรหัสใหม่</button></form>
+    <div class="row"><button class="lnk" data-v="in">กลับไปเข้าสู่ระบบ</button></div>`}
+  else if(m==="pw"){t="เปลี่ยนรหัสผ่าน";h=`<form id="aF"><input type="email" autocomplete="username" value="${esc(me.email)}" hidden>${field("aC","รหัสผ่านปัจจุบัน","password","current-password")}${field("aP","รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)","password","new-password")}${field("aP2","พิมพ์รหัสผ่านใหม่อีกครั้ง","password","new-password")}<div class="msg" id="aM"></div><button class="go">บันทึกรหัสผ่านใหม่</button></form>
+    <div class="row"><button class="lnk" data-v="me">ยกเลิก</button></div>`}
+  else{t="บัญชีของฉัน";h=`<p>เข้าสู่ระบบด้วย <b style="color:var(--ink)">${esc(me.email)}</b><br>ความคืบหน้าทั้งคำศัพท์และไวยากรณ์ซิงก์กับบัญชีนี้อัตโนมัติ เปิดจากเครื่องไหนก็เล่นต่อได้</p>
+    <div class="msg" id="aM"></div><button class="go alt" data-v="pw">เปลี่ยนรหัสผ่าน</button><button class="go alt" id="aOut">ออกจากระบบ</button>`}
+  $("aBody").innerHTML=`<div class="acch"><h2 id="aTitle">${t}</h2><button class="x" id="aX" aria-label="ปิด">✕</button></div>`+h;
+  $("aX").onclick=()=>$("dAcc").close();
+  const f=$("aF");if(f){f.onsubmit=e=>{e.preventDefault();accSubmit(m)};const i=f.querySelector("input:not([hidden])");if(i&&matchMedia("(hover:hover)").matches)i.focus()}
+  if($("aOut"))$("aOut").onclick=accOut}
+function aMsg(t,ok){const e=$("aM");if(e){e.className="msg "+(ok?"ok":"bad");e.textContent=t}}
+async function accSubmit(m){const v=id=>($(id)?$(id).value:""),btn=$("aF").querySelector(".go");
+  const e=v("aE").trim(),p=v("aP"),p2=v("aP2");
+  if((m==="up"||m==="pw")&&p!==p2)return aMsg("รหัสผ่านสองช่องไม่ตรงกัน");
+  if((m==="up"||m==="pw")&&p.length<6)return aMsg("รหัสผ่านต้องยาวอย่างน้อย 6 ตัว");
+  btn.disabled=true;aMsg("กำลังดำเนินการ…",true);
+  try{
+    if(m==="in"){await FB.signIn(e,p);$("dAcc").close();toast("เข้าสู่ระบบแล้ว")}
+    else if(m==="up"){await FB.signUp(e,p);$("dAcc").close();toast("สมัครเสร็จแล้ว ความคืบหน้าถูกเก็บในบัญชีนี้")}
+    else if(m==="forgot"){await FB.reset(e);aMsg("ส่งแล้ว ถ้าอีเมลนี้มีบัญชี จะได้รับลิงก์ภายในไม่กี่นาที (เช็คในจดหมายขยะด้วย)",true)}
+    else if(m==="pw"){await FB.changePw(v("aC"),p);aMode="me";accView();aMsg("เปลี่ยนรหัสผ่านเรียบร้อยแล้ว",true)}
+  }catch(err){if(m==="pw"&&err&&/invalid-credential|wrong-password/.test(err.code))return aMsg("รหัสผ่านปัจจุบันไม่ถูกต้อง"),btn.disabled=false;aMsg(err&&err.code==="auth/user-not-found"&&m==="forgot"?"ส่งแล้ว ถ้าอีเมลนี้มีบัญชี จะได้รับลิงก์ภายในไม่กี่นาที":aErr(err),m==="forgot"&&err&&err.code==="auth/user-not-found")}
+  if(btn.isConnected)btn.disabled=false}
+async function accOut(){const b=$("aOut");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="แตะอีกครั้งเพื่อออกจากระบบ";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="ออกจากระบบ"}},4000);return}
+  await flush();try{await FB.signOut()}catch(e){}
+  /* the account keeps its progress; this device starts fresh so the next person doesn't inherit it */
+  P={v:{},vs:2,lv:P.lv||[1],g:{},t:0,fix1:1};saveLocal();renderLv();recent=[];next();if(GR&&gView.v==="list")gList();
+  $("dAcc").close();toast("ออกจากระบบแล้ว")}
+$("bAcc").onclick=()=>{aMode=me?"me":"in";accView();$("dAcc").showModal()};
+$("dAcc").addEventListener("click",e=>{const v=e.target.closest("[data-v]");if(v){accView(v.dataset.v);return}if(e.target===$("dAcc"))$("dAcc").close()});
+
 /* ---------- character origin sheet (ⓘ) ---------- */
 let CH=null,chLoad=null;
 const TY={P:"อักษรภาพ",I:"สัญลักษณ์",C:"รวมความหมาย",S:"ความหมาย + เสียง",L:"ยืมเสียง",X:"ที่มาเฉพาะ"};
@@ -463,14 +558,14 @@ $("bUnlock").onclick=()=>{P.ua=!P.ua;queueSave();$("bUnlock").textContent=P.ua?"
 $("bClose").onclick=()=>$("dSet").close();
 $("bCopy").onclick=()=>{const t=$("bkOut");(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast("คัดลอกรหัสแล้ว"),()=>{t.select();toast("เลือกข้อความแล้วคัดลอกเองได้เลย")})};
 $("bImp").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bkIn").value.trim()))));if(!o||!o.v)throw 0;
-  P=merge(P,o);queueSave();renderLv();next();$("dSet").close();toast("กู้คืนความคืบหน้าแล้ว")}catch(e){toast("รหัสไม่ถูกต้อง")}};
+  const u=P.uid;P=merge(P,o);if(u)P.uid=u;queueSave();renderLv();next();$("dSet").close();toast("กู้คืนความคืบหน้าแล้ว")}catch(e){toast("รหัสไม่ถูกต้อง")}};
 $("bReset").onclick=()=>{const b=$("bReset");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อยืนยัน";setTimeout(()=>{delete b.dataset.sure;b.textContent="ล้างความคืบหน้าคำศัพท์"},4000);return}
   P.v={};queueSave();delete b.dataset.sure;b.textContent="ล้างความคืบหน้าคำศัพท์";$("dSet").close();recent=[];next();toast("ล้างความคืบหน้าแล้ว")};
 
 /* ---------- boot ---------- */
 P=loadLocal()||P;
 /* one-time fix asked by the user: these words were already answered right 5 times */
-if(!P.fix1){for(const w of ["没有","得到"]){const r=P.v[w]||[0,0,0];P.v[w]=[MASTER,Math.max(r[1],MASTER),r[2]]}P.fix1=1;saveLocal()}
+if(!P.fix1){if(Object.keys(P.v).length&&!P.uid)for(const w of ["没有","得到"]){const r=P.v[w]||[0,0,0];P.v[w]=[MASTER,Math.max(r[1],MASTER),r[2]]}P.fix1=1;saveLocal()}
 renderLv();
 fetch("words.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{W=d;next();setTimeout(loadChars,1500)})
  .catch(()=>{$("card").innerHTML=`<div class="empty"><b>โหลดคำศัพท์ไม่สำเร็จ</b>ลองรีเฟรชหน้าอีกครั้ง</div>`});
