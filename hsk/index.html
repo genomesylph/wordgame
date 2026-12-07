@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เรียนจีน HSK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused study companion; one card at a time.
+   IDEA: a flashcard on white paper with a red seal stamp (印) marking progress.
+   PICTURE: the big hanzi card itself, top of the screen.
+   COLOUR: white paper, ink black, vermilion seal accent, jade for right, brick for wrong.
+   TYPE: Noto Serif SC for characters, IBM Plex Sans Thai for everything else. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f2,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#1a1a1a,#ecebe7);--mute:light-dark(#6f6c66,#a3a09a);
+--line:light-dark(#e4e1db,#2e2d2a);--seal:light-dark(#c8102e,#ff5a5f);--sealSoft:light-dark(#fbe7ea,#3a1c20);
+--ok:light-dark(#0f7b5f,#4fd1a5);--okSoft:light-dark(#e3f4ee,#173329);--bad:light-dark(#b3361f,#ff8a73);--badSoft:light-dark(#fbe9e4,#3a1f1a);
+--chip:light-dark(#efede8,#262523)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+.hz{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 4px;max-width:640px;width:100%;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;margin-right:auto}
+.seal{width:34px;height:34px;border-radius:8px;background:var(--seal);color:#fff;display:grid;place-items:center;font-size:20px;line-height:1}
+.ib{border:0;background:var(--chip);border-radius:999px;min-height:40px;padding:6px 14px;font-size:14px}
+.tabs{display:flex;gap:4px;background:var(--chip);border-radius:999px;padding:4px;max-width:608px;width:calc(100% - 32px);margin:6px auto 0}
+.tabs button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;color:var(--mute);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sync{font-size:12px;color:var(--mute);text-align:center;margin-top:4px;min-height:18px}
+</style>
+<header class="top">
+  <div class="logo"><span class="seal hz">汉</span>เรียนจีน HSK</div>
+  <button class="ib" id="bSet" aria-haspopup="dialog">ตั้งค่า</button>
+</header>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tVoc" aria-selected="true">ทายศัพท์</button>
+  <button role="tab" id="tGra" aria-selected="false">ไวยากรณ์</button>
+</div>
+<div class="sync" id="sync"></div>
+
+<style>
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 16px 120px}
+.lv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:6px 0 4px}
+.lv button{white-space:nowrap;border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:4px 2px;font-size:13px;color:var(--mute)}
+.lv button[aria-pressed=true]{border-color:var(--seal);background:var(--sealSoft);color:var(--seal);font-weight:600}
+.stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin:6px 2px 8px}
+.bar{height:6px;border-radius:9px;background:var(--chip);overflow:hidden;margin:0 2px 12px}
+.bar i{display:block;height:100%;background:var(--seal);width:0;transition:width .4s}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px 18px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.05)}
+.card .tag{position:absolute;left:14px;top:12px;font-size:12px;color:var(--mute)}
+.dots{position:absolute;right:14px;top:14px;display:flex;gap:4px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--chip)}
+.dots i.on{background:var(--seal)}
+.word{font-size:clamp(56px,18vw,96px);line-height:1.15;margin:14px 0 4px;word-break:keep-all}
+.py{min-height:30px;font-size:20px;color:var(--seal);font-weight:500;letter-spacing:.02em}
+.py.hide{color:transparent;background:var(--chip);border-radius:8px;width:120px;margin:0 auto;user-select:none}
+.mean{min-height:24px;font-size:15px;color:var(--mute);margin-top:4px}
+.ch{display:grid;gap:10px;margin-top:14px}
+.ch button{border:1.5px solid var(--line);background:var(--card);border-radius:16px;min-height:56px;padding:10px 16px;text-align:left;font-size:17px;line-height:1.35;transition:background .15s,border-color .15s}
+.ch button:active{transform:scale(.99)}
+.ch button.ok{border-color:var(--ok);background:var(--okSoft);color:var(--ok);font-weight:600}
+.ch button.bad{border-color:var(--bad);background:var(--badSoft);color:var(--bad)}
+.ch button:disabled{cursor:default}
+.ch button.dim{opacity:.5}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:light-dark(rgba(246,245,242,.94),rgba(18,18,18,.94));backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.dock div{max-width:608px;margin:0 auto;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}
+.dock button{border:0;border-radius:14px;min-height:50px;background:var(--chip);font-weight:600;font-size:15px}
+.dock .main{background:var(--seal);color:#fff}
+.dock .spk{width:54px;display:grid;place-items:center}
+.dock button:disabled{opacity:.45}
+</style>
+<main id="voc">
+  <div class="lv" id="lv" aria-label="เลือกระดับ HSK"></div>
+  <div class="stat"><span id="sMast">กำลังโหลดคำศัพท์…</span><span id="sAcc"></span></div>
+  <div class="bar"><i id="pBar"></i></div>
+  <section class="card" id="card" aria-live="polite">
+    <span class="tag" id="cTag"></span>
+    <span class="dots" id="cDots" title="ตอบถูกติดกัน (ครบ 5 = จำได้แล้ว)"></span>
+    <div class="word hz" id="cWord">汉</div>
+    <div class="py hide" id="cPy">pinyin</div>
+    <div class="mean" id="cMean"></div>
+  </section>
+  <div class="ch" id="ch"></div>
+</main>
+
+<style>
+#gra{display:none}
+.soon{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 20px;text-align:center;margin-top:14px}
+.soon .hz{font-size:54px;color:var(--seal)}
+</style>
+<main id="gra">
+  <div class="soon"><div class="hz">语法</div><p><b>บทเรียนไวยากรณ์ HSK 1–6</b><br>กำลังเตรียมด่านเรียนและข้อสอบ จะเปิดให้ใช้เร็วๆ นี้</p></div>
+</main>
+
+<div class="dock" id="dock"><div>
+  <button class="spk" id="bSpk" aria-label="ฟังเสียงอ่าน"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  <button id="bPy">พินอิน</button>
+  <button id="bAns">เฉลย</button>
+</div></div>
+
+<style>
+dialog{border:0;border-radius:22px;padding:20px;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 10px;font-size:20px}
+dialog p{margin:6px 0;font-size:14px;color:var(--mute)}
+dialog textarea{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{border:0;border-radius:12px;min-height:44px;padding:8px 16px;background:var(--chip);font-weight:500}
+.btn.red{background:var(--seal);color:#fff}
+.btn.warn{color:var(--bad)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+<dialog id="dSet">
+  <h2>ตั้งค่าและความคืบหน้า</h2>
+  <p id="setInfo"></p>
+  <hr>
+  <b>สำรองความคืบหน้า</b>
+  <p>คัดลอกรหัสนี้ไปวางในอีกเครื่องเพื่อเล่นต่อได้</p>
+  <textarea id="bkOut" readonly></textarea>
+  <div class="row"><button class="btn" id="bCopy">คัดลอกรหัส</button></div>
+  <b>กู้คืนจากรหัส</b>
+  <textarea id="bkIn" placeholder="วางรหัสสำรองที่นี่"></textarea>
+  <div class="row"><button class="btn" id="bImp">กู้คืน</button></div>
+  <hr>
+  <div class="row"><button class="btn warn" id="bReset">ล้างความคืบหน้าคำศัพท์</button><button class="btn red" id="bClose" style="margin-left:auto">ปิด</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MASTER=5,RECENT=12;
+let W=[],P={v:{},lv:[1],g:{},t:0},cur=null,answered=false,showPy=false,recent=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1800)}
+
+/* ---------- storage: browser always, Claude account when available ---------- */
+const LK="hsk-progress-v1";
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LK)||"null");if(s&&s.v)return s}catch(e){}return null}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}}
+function merge(a,b){ // keep, per word, the record with more attempts
+  const o={v:{...a.v},lv:(b.t||0)>(a.t||0)?b.lv:a.lv,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
+  for(const k in b.v){const x=o.v[k],y=b.v[k];if(!x||(y[1]+y[2])>(x[1]+x[2]))o.v[k]=y}
+  for(const k in (b.g||{})){if(!o.g[k]||(b.g[k].s||0)>(o.g[k].s||0))o.g[k]=b.g[k]}
+  return o}
+let dbRef=null,dirty=false,writing=false,wt;
+function setSync(t){$("sync").textContent=t}
+async function initCloud(){
+  if(!window.claude||!window.claude.use){setSync("บันทึกความคืบหน้าไว้ในเครื่องนี้");return}
+  setSync("กำลังเชื่อมบัญชี Claude…");
+  try{
+    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    if(!db||!user){setSync("บันทึกความคืบหน้าไว้ในเครื่องนี้");return}
+    const id=await user.id();
+    dbRef=db.collection("data/users/"+id).doc("progress");
+    const tm=setTimeout(()=>setSync("ยังโหลดจากบัญชีไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน"),10000);
+    const snap=await dbRef.get();clearTimeout(tm);
+    const d=snap&&(snap.data?snap.data():snap);
+    if(d&&d.p){try{P=merge(P,JSON.parse(d.p));saveLocal();renderLv();next()}catch(e){}}
+    setSync("ซิงก์กับบัญชี Claude แล้ว");queueSave();
+  }catch(e){dbRef=null;setSync("บันทึกความคืบหน้าไว้ในเครื่องนี้")}
+}
+function queueSave(){P.t=Date.now();saveLocal();if(!dbRef)return;dirty=true;clearTimeout(wt);wt=setTimeout(flush,2500)}
+async function flush(){if(!dbRef||!dirty||writing)return;writing=true;dirty=false;
+  try{await dbRef.set({p:JSON.stringify(P),at:Date.now()});setSync("ซิงก์กับบัญชี Claude แล้ว")}
+  catch(e){setSync("ซิงก์ไม่สำเร็จ จะลองใหม่");dirty=true}
+  writing=false;if(dirty){clearTimeout(wt);wt=setTimeout(flush,4000)}}
+addEventListener("pagehide",()=>{saveLocal();flush()});
+
+/* ---------- level picker ---------- */
+function renderLv(){
+  $("lv").innerHTML=[1,2,3,4,5,6].map(n=>`<button data-n="${n}" aria-pressed="${P.lv.includes(n)}">HSK ${n}</button>`).join("");
+  stats()}
+$("lv").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=+b.dataset.n;
+  if(P.lv.includes(n)){if(P.lv.length===1){toast("ต้องเลือกอย่างน้อย 1 ระดับ");return}P.lv=P.lv.filter(x=>x!==n)}else P.lv=[...P.lv,n].sort();
+  queueSave();renderLv();recent=[];next()};
+
+/* ---------- quiz ---------- */
+const rec=w=>P.v[w]||[0,0,0]; // [streak, correct, wrong]
+const mastered=w=>rec(w)[0]>=MASTER;
+function pool(){return W.filter(x=>P.lv.includes(x[3]))}
+function stats(){if(!W.length)return;const p=pool(),m=p.filter(x=>mastered(x[0])).length;
+  let c=0,t=0;for(const x of p){const r=P.v[x[0]];if(r){c+=r[1];t+=r[1]+r[2]}}
+  $("sMast").textContent=`จำได้แล้ว ${m.toLocaleString()} / ${p.length.toLocaleString()} คำ`;
+  $("sAcc").textContent=t?`ตอบถูก ${Math.round(c/t*100)}%`:"";
+  $("pBar").style.width=(p.length?m/p.length*100:0)+"%"}
+function pickWord(){
+  const live=pool().filter(x=>!mastered(x[0]));if(!live.length)return null;
+  const fresh=live.filter(x=>!recent.includes(x[0]));const src=fresh.length?fresh:live;
+  const learning=src.filter(x=>{const r=P.v[x[0]];return r&&r[2]>0});
+  const seen=src.filter(x=>P.v[x[0]]);
+  const roll=Math.random();
+  let bag=roll<.35&&learning.length?learning:roll<.6&&seen.length?seen:src;
+  return bag[Math.floor(Math.random()*bag.length)]}
+function distractors(w){
+  const near=W.filter(x=>x[0]!==w[0]&&x[2]!==w[2]&&Math.abs(x[3]-w[3])<=1);
+  const same=near.filter(x=>x[4]===w[4]);const out=[],used=new Set([w[2]]);
+  const take=arr=>{let tries=0;while(out.length<3&&tries++<60){const x=arr[Math.floor(Math.random()*arr.length)];if(x&&!used.has(x[2])){used.add(x[2]);out.push(x[2])}}};
+  take(same.length>20?same:near);take(W);return out}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function next(){
+  if(!W.length)return;answered=false;showPy=false;cur=pickWord();stats();
+  $("bAns").textContent="เฉลย";$("bAns").classList.remove("main");$("bAns").disabled=false;$("bPy").disabled=false;$("bSpk").disabled=false;
+  if(!cur){$("card").innerHTML=`<div class="empty"><b>จำได้ครบทุกคำแล้ว</b>ในระดับที่เลือกไม่มีคำเหลือให้ทาย ลองเลือก HSK ระดับอื่นเพิ่ม</div>`;$("ch").innerHTML="";
+    $("bAns").disabled=$("bPy").disabled=$("bSpk").disabled=true;return}
+  if(!$("cWord"))$("card").innerHTML=`<span class="tag" id="cTag"></span><span class="dots" id="cDots"></span><div class="word hz" id="cWord"></div><div class="py hide" id="cPy"></div><div class="mean" id="cMean"></div>`;
+  recent=[cur[0],...recent.filter(w=>w!==cur[0])].slice(0,RECENT);
+  $("cTag").textContent="HSK "+cur[3];
+  const s=rec(cur[0])[0];$("cDots").innerHTML=Array.from({length:MASTER},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
+  $("cWord").textContent=cur[0];$("cPy").textContent=cur[1];$("cPy").className="py hide";$("cMean").textContent="";
+  const opts=shuffle([cur[2],...distractors(cur)]);
+  $("ch").innerHTML=opts.map(o=>`<button data-m="${esc(o)}">${esc(o)}</button>`).join("")}
+function reveal(){showPy=true;$("cPy").className="py";$("cMean").textContent=cur[2]}
+function grade(ok){const r=[...rec(cur[0])];if(ok){r[0]++;r[1]++}else{r[0]=0;r[2]++}P.v[cur[0]]=r;queueSave();
+  const s=r[0];$("cDots").innerHTML=Array.from({length:MASTER},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
+  if(ok&&s>=MASTER)toast(`จำ ${cur[0]} ได้แล้ว จะไม่ถามคำนี้อีก`);stats()}
+function finish(ok,picked){answered=true;reveal();grade(ok);
+  for(const b of $("ch").children){b.disabled=true;if(b.dataset.m===cur[2])b.classList.add("ok");else if(b===picked)b.classList.add("bad");else b.classList.add("dim")}
+  $("bAns").textContent="ข้อต่อไป";$("bAns").classList.add("main")}
+$("ch").onclick=e=>{const b=e.target.closest("button");if(!b||answered||!cur)return;finish(b.dataset.m===cur[2],b)};
+$("bAns").onclick=()=>{if(!cur)return;if(answered){next();return}finish(false,null)};
+$("bPy").onclick=()=>{if(!cur)return;showPy=!showPy;$("cPy").className=showPy?"py":"py hide"};
+$("card").onclick=e=>{if(e.target.closest("#cWord,#cPy"))$("bPy").click()};
+$("bSpk").onclick=()=>{if(!cur)return;try{const u=new SpeechSynthesisUtterance(cur[0]);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("เบราว์เซอร์นี้อ่านออกเสียงไม่ได้")}};
+addEventListener("keydown",e=>{if($("dSet").open||$("voc").style.display==="none")return;
+  if(/^[1-4]$/.test(e.key)&&!answered){const b=$("ch").children[+e.key-1];if(b)b.click()}
+  else if(e.key==="Enter"||e.key===" "){e.preventDefault();$("bAns").click()}else if(e.key==="p")$("bPy").click()});
+
+/* ---------- tabs ---------- */
+function tab(g){$("tVoc").setAttribute("aria-selected",!g);$("tGra").setAttribute("aria-selected",g);
+  $("voc").style.display=g?"none":"block";$("gra").style.display=g?"block":"none";$("dock").style.display=g?"none":"block"}
+$("tVoc").onclick=()=>tab(false);$("tGra").onclick=()=>tab(true);
+
+/* ---------- settings ---------- */
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+$("bSet").onclick=()=>{const all=Object.keys(P.v).length,m=Object.values(P.v).filter(r=>r[0]>=MASTER).length;
+  $("setInfo").textContent=`ทายไปแล้ว ${all.toLocaleString()} คำ จำได้แล้ว ${m.toLocaleString()} คำ (ตอบถูกติดกัน ${MASTER} ครั้งจะไม่ถามคำนั้นอีก)`;
+  $("bkOut").value=enc(P);$("bkIn").value="";$("dSet").showModal()};
+$("bClose").onclick=()=>$("dSet").close();
+$("bCopy").onclick=()=>{const t=$("bkOut");(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast("คัดลอกรหัสแล้ว"),()=>{t.select();toast("เลือกข้อความแล้วคัดลอกเองได้เลย")})};
+$("bImp").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bkIn").value.trim()))));if(!o||!o.v)throw 0;
+  P=merge(P,o);queueSave();renderLv();next();$("dSet").close();toast("กู้คืนความคืบหน้าแล้ว")}catch(e){toast("รหัสไม่ถูกต้อง")}};
+$("bReset").onclick=()=>{const b=$("bReset");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อยืนยัน";setTimeout(()=>{delete b.dataset.sure;b.textContent="ล้างความคืบหน้าคำศัพท์"},4000);return}
+  P.v={};queueSave();delete b.dataset.sure;b.textContent="ล้างความคืบหน้าคำศัพท์";$("dSet").close();recent=[];next();toast("ล้างความคืบหน้าแล้ว")};
+
+/* ---------- boot ---------- */
+P=loadLocal()||P;renderLv();
+fetch("words.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{W=d;next()})
+ .catch(()=>{$("card").innerHTML=`<div class="empty"><b>โหลดคำศัพท์ไม่สำเร็จ</b>ลองรีเฟรชหน้าอีกครั้ง</div>`});
+initCloud();
+}
+</script>
+</body>
+</html>
