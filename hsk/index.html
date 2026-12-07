@@ -216,6 +216,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 #dAcc input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px}
 #dAcc input:focus{outline:2px solid var(--seal);outline-offset:1px}
 #dAcc .go{margin-top:4px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;font-size:16px}
+.gbtn svg{flex:none}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:12px 0 4px}.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
 .lnk{border:0;background:none;color:var(--seal);min-height:44px;padding:0 4px;font-size:15px}
 .msg{min-height:20px;font-size:14px;margin:2px 0}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
 .acch{display:flex;align-items:center;gap:10px;margin-bottom:6px}.acch h2{flex:1;margin:0}
@@ -449,7 +452,10 @@ let FB=null,me=null,aMode="in";
 const AERR={"auth/invalid-credential":"อีเมลหรือรหัสผ่านไม่ถูกต้อง","auth/wrong-password":"อีเมลหรือรหัสผ่านไม่ถูกต้อง","auth/user-not-found":"อีเมลหรือรหัสผ่านไม่ถูกต้อง",
   "auth/email-already-in-use":"อีเมลนี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน","auth/weak-password":"รหัสผ่านต้องยาวอย่างน้อย 6 ตัว","auth/invalid-email":"รูปแบบอีเมลไม่ถูกต้อง",
   "auth/missing-password":"กรอกรหัสผ่านด้วย","auth/too-many-requests":"ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่","auth/network-request-failed":"เชื่อมต่ออินเทอร์เน็ตไม่ได้",
-  "auth/requires-recent-login":"กรุณาออกจากระบบแล้วเข้าใหม่ก่อนเปลี่ยนรหัสผ่าน"};
+  "auth/requires-recent-login":"กรุณาออกจากระบบแล้วเข้าใหม่ก่อนเปลี่ยนรหัสผ่าน",
+  "auth/popup-blocked":"เบราว์เซอร์บล็อกหน้าต่าง Google อนุญาตป๊อปอัปแล้วลองอีกครั้ง","auth/popup-closed-by-user":"ปิดหน้าต่าง Google ไปก่อนเลือกบัญชี",
+  "auth/cancelled-popup-request":"ปิดหน้าต่าง Google ไปก่อนเลือกบัญชี","auth/account-exists-with-different-credential":"อีเมลนี้สมัครด้วยรหัสผ่านไว้แล้ว เข้าสู่ระบบด้วยอีเมลและรหัสผ่านแทน",
+  "auth/operation-not-allowed":"ยังไม่ได้เปิดวิธีเข้าสู่ระบบนี้ใน Firebase","auth/unauthorized-domain":"เว็บนี้ยังไม่ได้รับอนุญาตใน Firebase (Authorized domains)"};
 const aErr=e=>AERR[e&&e.code]||"เกิดข้อผิดพลาด ลองใหม่อีกครั้ง";
 async function loadFB(){
   if(window.HSK_FB_MOCK)return window.HSK_FB_MOCK;
@@ -462,6 +468,7 @@ async function loadFB(){
     signUp:(e,p)=>Au.createUserWithEmailAndPassword(auth,e,p),
     reset:e=>Au.sendPasswordResetEmail(auth,e),
     changePw:async(cur,nw)=>{const us=auth.currentUser;await Au.reauthenticateWithCredential(us,Au.EmailAuthProvider.credential(us.email,cur));await Au.updatePassword(us,nw)},
+    google:()=>{const g=new Au.GoogleAuthProvider();g.setCustomParameters({prompt:"select_account"});return Au.signInWithPopup(auth,g)},
     signOut:()=>Au.signOut(auth),
     ref:uid=>{const d=F.doc(db,"progress",uid);return{get:async()=>{const x=await F.getDoc(d);return x.exists()?x.data():null},set:o=>F.setDoc(d,o)}}
   }}
@@ -486,22 +493,26 @@ async function onUser(u){
     setSync("ซิงก์กับ"+syncName+" แล้ว");dirty=true;flush();
   }catch(e){dbRef=null;setSync("โหลดจากบัญชีไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน")}
   if($("dAcc").open)accView()}
+const GBTN=`<button class="gbtn" id="aG" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>เข้าสู่ระบบด้วย Google</button><div class="or">หรือใช้อีเมล</div>`;
 function field(id,lab,type,ac){return`<label>${lab}<input id="${id}" type="${type}" autocomplete="${ac}" ${type==="email"?'inputmode="email" autocapitalize="off" spellcheck="false"':""} required></label>`}
 function accView(mode){if(mode)aMode=mode;const m=me?(aMode==="pw"?"pw":"me"):aMode;let h,t;
-  if(m==="in"){t="เข้าสู่ระบบ";h=`<form id="aF">${field("aE","อีเมล","email","username")}${field("aP","รหัสผ่าน","password","current-password")}<div class="msg" id="aM"></div><button class="go">เข้าสู่ระบบ</button></form>
+  if(m==="in"){t="เข้าสู่ระบบ";h=GBTN+`<form id="aF">${field("aE","อีเมล","email","username")}${field("aP","รหัสผ่าน","password","current-password")}<div class="msg" id="aM"></div><button class="go">เข้าสู่ระบบ</button></form>
     <div class="row"><button class="lnk" data-v="forgot">ลืมรหัสผ่าน?</button><button class="lnk" data-v="up" style="margin-left:auto">สมัครใหม่</button></div>`}
-  else if(m==="up"){t="สมัครบัญชีใหม่";h=`<form id="aF">${field("aE","อีเมล","email","username")}${field("aP","ตั้งรหัสผ่าน (อย่างน้อย 6 ตัว)","password","new-password")}${field("aP2","พิมพ์รหัสผ่านอีกครั้ง","password","new-password")}<div class="msg" id="aM"></div><button class="go">สมัคร</button></form>
+  else if(m==="up"){t="สมัครบัญชีใหม่";h=GBTN+`<form id="aF">${field("aE","อีเมล","email","username")}${field("aP","ตั้งรหัสผ่าน (อย่างน้อย 6 ตัว)","password","new-password")}${field("aP2","พิมพ์รหัสผ่านอีกครั้ง","password","new-password")}<div class="msg" id="aM"></div><button class="go">สมัคร</button></form>
     <p>ความคืบหน้าที่เล่นไว้ในเครื่องนี้จะย้ายเข้าบัญชีใหม่ให้</p><div class="row"><button class="lnk" data-v="in">มีบัญชีแล้ว เข้าสู่ระบบ</button></div>`}
   else if(m==="forgot"){t="ลืมรหัสผ่าน";h=`<p>กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปให้</p><form id="aF">${field("aE","อีเมล","email","username")}<div class="msg" id="aM"></div><button class="go">ส่งลิงก์ตั้งรหัสใหม่</button></form>
     <div class="row"><button class="lnk" data-v="in">กลับไปเข้าสู่ระบบ</button></div>`}
   else if(m==="pw"){t="เปลี่ยนรหัสผ่าน";h=`<form id="aF"><input type="email" autocomplete="username" value="${esc(me.email)}" hidden>${field("aC","รหัสผ่านปัจจุบัน","password","current-password")}${field("aP","รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)","password","new-password")}${field("aP2","พิมพ์รหัสผ่านใหม่อีกครั้ง","password","new-password")}<div class="msg" id="aM"></div><button class="go">บันทึกรหัสผ่านใหม่</button></form>
     <div class="row"><button class="lnk" data-v="me">ยกเลิก</button></div>`}
   else{t="บัญชีของฉัน";h=`<p>เข้าสู่ระบบด้วย <b style="color:var(--ink)">${esc(me.email)}</b><br>ความคืบหน้าทั้งคำศัพท์และไวยากรณ์ซิงก์กับบัญชีนี้อัตโนมัติ เปิดจากเครื่องไหนก็เล่นต่อได้</p>
-    <div class="msg" id="aM"></div><button class="go alt" data-v="pw">เปลี่ยนรหัสผ่าน</button><button class="go alt" id="aOut">ออกจากระบบ</button>`}
+    <div class="msg" id="aM"></div>${hasPw()?`<button class="go alt" data-v="pw">เปลี่ยนรหัสผ่าน</button>`:`<p>บัญชีนี้เข้าด้วย Google จัดการรหัสผ่านที่บัญชี Google ได้เลย</p>`}<button class="go alt" id="aOut">ออกจากระบบ</button>`}
   $("aBody").innerHTML=`<div class="acch"><h2 id="aTitle">${t}</h2><button class="x" id="aX" aria-label="ปิด">✕</button></div>`+h;
   $("aX").onclick=()=>$("dAcc").close();
   const f=$("aF");if(f){f.onsubmit=e=>{e.preventDefault();accSubmit(m)};const i=f.querySelector("input:not([hidden])");if(i&&matchMedia("(hover:hover)").matches)i.focus()}
-  if($("aOut"))$("aOut").onclick=accOut}
+  if($("aOut"))$("aOut").onclick=accOut;
+  if($("aG"))$("aG").onclick=async()=>{const b=$("aG");b.disabled=true;try{await FB.google();$("dAcc").close();toast("เข้าสู่ระบบแล้ว")}catch(e){gMsg(aErr(e))}if(b.isConnected)b.disabled=false}}
+function gMsg(t){if($("aM"))aMsg(t);else toast(t)}
+function hasPw(){return!me||!me.providerData||me.providerData.some(p=>p.providerId==="password")}
 function aMsg(t,ok){const e=$("aM");if(e){e.className="msg "+(ok?"ok":"bad");e.textContent=t}}
 async function accSubmit(m){const v=id=>($(id)?$(id).value:""),btn=$("aF").querySelector(".go");
   const e=v("aE").trim(),p=v("aP"),p2=v("aP2");
