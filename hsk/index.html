@@ -194,7 +194,7 @@ function upgrade(o){if(o&&o.vs!==VS){o.v={};o.vs=VS}return o}
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LK)||"null");if(s&&s.v)return upgrade(s)}catch(e){}return null}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}}
 function merge(a,b){ // keep, per word, the record with more attempts
-  b=upgrade({...b});const nb=(b.t||0)>(a.t||0);const o={v:{...a.v},vs:VS,fix1:a.fix1||b.fix1,lv:nb?b.lv:a.lv,ua:nb?b.ua:a.ua,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
+  b=upgrade({...b});const nb=(b.t||0)>(a.t||0);const o={v:{...a.v},vs:VS,n:Math.max(a.n||0,b.n||0),fix1:a.fix1||b.fix1,lv:nb?b.lv:a.lv,ua:nb?b.ua:a.ua,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
   for(const k in b.v){const x=o.v[k],y=b.v[k];if(x&&x[0]>=MASTER&&y[0]<MASTER)continue;if(!x||(y[0]>=MASTER&&x[0]<MASTER)||(y[1]+y[2])>(x[1]+x[2]))o.v[k]=y}
   for(const k in (b.g||{})){const x=o.g[k]||{},y=b.g[k];o.g[k]={s:Math.max(x.s||0,y.s||0),p:!!(x.p||y.p)}}
   return o}
@@ -239,14 +239,27 @@ function stats(){if(!W.length)return;const p=pool(),m=p.filter(x=>mastered(x[0])
   $("sMast").textContent=`จำได้แล้ว ${m.toLocaleString()} / ${p.length.toLocaleString()} คำ`;
   $("sAcc").textContent=t?`ตอบถูก ${Math.round(c/t*100)}%`:"";
   $("pBar").style.width=(p.length?m/p.length*100:0)+"%"}
+/* Picking: new words come first, in random order, so every word in the chosen
+   levels is shown before old ones come round again. Mixed in: a word answered
+   wrong returns after ~6 other words, a word answered right returns after ~60
+   (it needs 5 in a row to be learned). r[3] = turn number when last asked. */
+const GAP_WRONG=6,GAP_RIGHT=60;
+const lastAt=w=>{const r=P.v[w];return r?(r[3]||1):0};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function oldest(a){let m=Infinity,o=[];for(const x of a){const t=lastAt(x[0]);if(t<m){m=t;o=[x]}else if(t===m)o.push(x)}return rnd(o)}
 function pickWord(){
   const live=pool().filter(x=>!mastered(x[0]));if(!live.length)return null;
-  const fresh=live.filter(x=>!recent.includes(x[0]));const src=fresh.length?fresh:live;
-  const learning=src.filter(x=>{const r=P.v[x[0]];return r&&r[2]>0});
-  const seen=src.filter(x=>P.v[x[0]]);
+  const n=P.n||0,src=live.length>RECENT?live.filter(x=>!recent.includes(x[0])):live;
+  const wrongDue=[],rightDue=[],unseen=[];
+  for(const x of src){const r=P.v[x[0]];if(!r){unseen.push(x);continue}
+    const gap=n-(r[3]||0);if(r[0]===0&&r[2]>0){if(gap>=GAP_WRONG)wrongDue.push(x)}else if(gap>=GAP_RIGHT)rightDue.push(x)}
   const roll=Math.random();
-  let bag=roll<.35&&learning.length?learning:roll<.6&&seen.length?seen:src;
-  return bag[Math.floor(Math.random()*bag.length)]}
+  if(wrongDue.length&&roll<.3)return oldest(wrongDue);
+  if(rightDue.length&&roll<.5)return oldest(rightDue);
+  if(unseen.length)return rnd(unseen);
+  if(wrongDue.length)return oldest(wrongDue);
+  if(rightDue.length)return oldest(rightDue);
+  const byAge=[...src].sort((a,b)=>lastAt(a[0])-lastAt(b[0]));return rnd(byAge.slice(0,Math.max(1,Math.ceil(byAge.length/5))))}
 function distractors(w){
   const near=W.filter(x=>x[0]!==w[0]&&x[2]!==w[2]&&Math.abs(x[3]-w[3])<=1);
   const same=near.filter(x=>x[4]===w[4]);const out=[],used=new Set([w[2]]);
@@ -294,7 +307,7 @@ function pyDone(ok,picked){pyOk=ok;showPy=true;$("cPy").className="py";
   $("fb2").className="fb2 "+(ok?"ok":"bad");$("fb2").textContent=ok?"คำอ่านถูกต้อง":"คำอ่านที่ถูกคือ "+cur[1];
   setTimeout(()=>{if(cur&&step==="py"&&!answered)showMeanStep()},ok?550:1300)}
 function reveal(){showPy=true;$("cPy").className="py";$("cMean").textContent=cur[2]}
-function grade(ok){const r=[...rec(cur[0])];if(ok){r[0]++;r[1]++}else{r[0]=0;r[2]++}P.v[cur[0]]=r;queueSave();
+function grade(ok){const r=[...rec(cur[0])];if(ok){r[0]++;r[1]++}else{r[0]=0;r[2]++}P.n=(P.n||0)+1;r[3]=P.n;P.v[cur[0]]=r;queueSave();
   const s=r[0];$("cDots").innerHTML=Array.from({length:MASTER},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
   if(ok&&s>=MASTER)toast(`จำ ${cur[0]} ได้แล้ว จะไม่ถามคำนี้อีก`);stats()}
 function finish(meanOk,picked){answered=true;reveal();const ok=pyOk&&meanOk;grade(ok);$("bSpk").disabled=false;
