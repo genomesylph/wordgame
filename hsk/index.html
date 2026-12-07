@@ -230,6 +230,38 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <dialog id="dInfo" aria-labelledby="iTitle"><div id="iBody"></div></dialog>
 <div id="toast" role="status"></div>
 
+<style>
+/* desktop: wider page, card on the left, choices on the right */
+@media (min-width:900px){
+  .top,.tabs,.move{max-width:1040px}.top{padding-top:18px}
+  .seal{width:44px;height:44px;font-size:26px;border-radius:10px}.logo{font-size:22px}.nm small{font-size:14px}
+  .ib{min-height:44px;padding:8px 18px;font-size:15px}
+  .tabs button{min-height:46px;font-size:17px}.sync{font-size:14px;margin-top:8px}
+  main{max-width:1040px;padding:10px 24px 150px}
+  #voc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:28px;align-items:start}
+  #voc>.lv,#voc>.stat,#voc>.bar{grid-column:1/-1}
+  #voc>.card{grid-column:1;grid-row:4/span 3;min-height:clamp(300px,calc(100vh - 380px),440px);display:flex;flex-direction:column;justify-content:center;padding:40px 28px}
+  #voc>.stepL,#voc>.ch,#voc>.fb2{grid-column:2}
+  #voc>.stepL{grid-row:4;margin:0 2px 10px;font-size:16px}#voc>.ch{grid-row:5;margin-top:0}#voc>.fb2{grid-row:6}
+  .lv{gap:10px}.lv button{min-height:46px;font-size:16px}.stat{font-size:15px}.bar{height:8px;margin-bottom:20px}
+  .card .tag{font-size:14px;left:20px;top:16px}.dots{left:20px;top:42px}.dots i{width:10px;height:10px}
+  .info{width:52px;height:52px;right:10px;top:10px}.info span{width:32px;height:32px;font-size:18px}
+  .word{font-size:clamp(96px,11vw,156px);margin:10px 0 8px}
+  .py{font-size:30px;min-height:44px}.py.hide{width:180px}.mean{font-size:22px;margin-top:8px}
+  .ch{gap:12px}.ch button{min-height:72px;font-size:21px;padding:12px 22px;border-radius:18px}
+  .ch.two button{font-size:23px;min-height:96px}
+  .fb2{font-size:17px;margin-top:14px}
+  .dock div{max-width:1040px;grid-template-columns:auto 1fr 1fr}.dock button{min-height:58px;font-size:17px}.dock .spk{width:64px}
+  #gra{max-width:900px}
+  .path{grid-template-columns:1fr 1fr;gap:10px}.st{min-height:72px;font-size:17px}.st .tx small{font-size:14px}
+  .lvh h2{font-size:24px}.lvh span{font-size:15px}.gsum{font-size:15px}
+  .les h2{font-size:32px}.les p.d{font-size:18px}.pat{font-size:22px;padding:16px 18px}
+  .ex{padding:16px 18px}.ex .z{font-size:28px}.ex .th{font-size:17px}.pyt{font-size:16px;min-height:34px}
+  .qbox{padding:28px 24px}.qbox .z{font-size:34px}.qbox .ins{font-size:22px}.qbox .hint{font-size:17px}.fb{font-size:17px}
+  .go{min-height:56px;font-size:17px}
+  #dInfo{max-width:760px}.cc .big{width:80px;height:80px;font-size:56px}.fact,.trick{font-size:16px}
+}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -561,7 +593,7 @@ $("dInfo").addEventListener("click",e=>{if(e.target===$("dInfo"))$("dInfo").clos
 
 /* ---------- tabs ---------- */
 function tab(g){if(g)loadGrammar();$("tVoc").setAttribute("aria-selected",!g);$("tGra").setAttribute("aria-selected",g);
-  $("voc").style.display=g?"none":"block";$("gra").style.display=g?"block":"none";$("dock").style.display=g?"none":"block"}
+  $("voc").style.display=g?"none":"";$("gra").style.display=g?"block":"none";$("dock").style.display=g?"none":"block"}
 $("tVoc").onclick=()=>{tab(false);try{localStorage.setItem('hsk-tab','v')}catch(e){}};$("tGra").onclick=()=>{tab(true);try{localStorage.setItem('hsk-tab','g')}catch(e){}};
 
 /* ---------- settings ---------- */
