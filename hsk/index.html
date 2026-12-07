@@ -38,6 +38,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--seal);outlin
 .tabs button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;color:var(--mute);font-weight:500}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .sync{font-size:12px;color:var(--mute);text-align:center;margin-top:4px;min-height:18px}
+.move{display:block;max-width:608px;width:calc(100% - 32px);margin:8px auto 0;padding:10px 14px;border-radius:14px;background:var(--sealSoft);color:var(--seal);font-size:14px;font-weight:500;text-decoration:none;text-align:center}.move[hidden]{display:none}
 </style>
 <header class="top">
   <div class="logo"><span class="seal hz">汉</span>เรียนจีน HSK</div>
@@ -49,6 +50,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--seal);outlin
   <button role="tab" id="tGra" aria-selected="false">ไวยากรณ์</button>
 </div>
 <div class="sync" id="sync"></div>
+<a class="move" id="mv" target="_blank" rel="noopener" hidden>ย้ายไปเวอร์ชันใหม่ที่ล็อกอินด้วย Google หรืออีเมลได้ พร้อมความคืบหน้าทั้งหมด →</a>
 
 <style>
 main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 16px 120px}
@@ -576,6 +578,12 @@ $("bReset").onclick=()=>{const b=$("bReset");if(!b.dataset.sure){b.dataset.sure=
 
 /* ---------- boot ---------- */
 P=loadLocal()||P;
+/* progress carried over from the Claude version: https://…/hsk/#import=<backup code> */
+const HOME="https://genomesylph.github.io/wordgame/hsk/";
+if(location.hash.startsWith("#import=")){try{const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(8))))));
+  if(o&&o.v){const u=P.uid;P=merge(P,o);if(u)P.uid=u;P.fix1=1;saveLocal();setTimeout(()=>toast(u?"นำเข้าความคืบหน้าแล้ว":"นำเข้าความคืบหน้าแล้ว เข้าสู่ระบบเพื่อเก็บไว้ในบัญชี"),600)}}catch(e){}
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+if(window.claude&&window.claude.use){const mv=$("mv");mv.hidden=false;const go=()=>{mv.href=HOME+"#import="+encodeURIComponent(enc(P))};go();mv.addEventListener("pointerdown",go);mv.addEventListener("focus",go)}
 /* one-time fix asked by the user: these words were already answered right 5 times */
 if(!P.fix1){if(Object.keys(P.v).length&&!P.uid)for(const w of ["没有","得到"]){const r=P.v[w]||[0,0,0];P.v[w]=[MASTER,Math.max(r[1],MASTER),r[2]]}P.fix1=1;saveLocal()}
 renderLv();
