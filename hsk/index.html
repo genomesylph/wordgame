@@ -83,6 +83,7 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 16px 120px}
 .dock .main{background:var(--seal);color:#fff}
 .dock .spk{width:54px;display:grid;place-items:center}
 .dock button:disabled{opacity:.45}
+.dock button.warn{background:var(--badSoft);color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad);font-size:14px}
 </style>
 <main id="voc">
   <div class="lv" id="lv" aria-label="เลือกระดับ HSK"></div>
@@ -193,8 +194,8 @@ function upgrade(o){if(o&&o.vs!==VS){o.v={};o.vs=VS}return o}
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LK)||"null");if(s&&s.v)return upgrade(s)}catch(e){}return null}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}}
 function merge(a,b){ // keep, per word, the record with more attempts
-  b=upgrade({...b});const nb=(b.t||0)>(a.t||0);const o={v:{...a.v},vs:VS,lv:nb?b.lv:a.lv,ua:nb?b.ua:a.ua,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
-  for(const k in b.v){const x=o.v[k],y=b.v[k];if(!x||(y[1]+y[2])>(x[1]+x[2]))o.v[k]=y}
+  b=upgrade({...b});const nb=(b.t||0)>(a.t||0);const o={v:{...a.v},vs:VS,fix1:a.fix1||b.fix1,lv:nb?b.lv:a.lv,ua:nb?b.ua:a.ua,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
+  for(const k in b.v){const x=o.v[k],y=b.v[k];if(x&&x[0]>=MASTER&&y[0]<MASTER)continue;if(!x||(y[0]>=MASTER&&x[0]<MASTER)||(y[1]+y[2])>(x[1]+x[2]))o.v[k]=y}
   for(const k in (b.g||{})){const x=o.g[k]||{},y=b.g[k];o.g[k]={s:Math.max(x.s||0,y.s||0),p:!!(x.p||y.p)}}
   return o}
 let dbRef=null,dirty=false,writing=false,wt;
@@ -302,11 +303,17 @@ function finish(meanOk,picked){answered=true;reveal();const ok=pyOk&&meanOk;grad
   $("fb2").className="fb2 "+(ok?"ok":"bad");
   $("fb2").textContent=ok?"ถูกทั้งคำอ่านและความหมาย":`คำอ่าน${pyOk?"ถูก":"ผิด"} · ความหมาย${meanOk?"ถูก":"ผิด"} — นับว่ายังไม่ผ่านคำนี้`;
   setStep("");$("bAns").textContent="ข้อต่อไป";$("bAns").classList.add("main")}
-$("ch").onclick=e=>{const b=e.target.closest("button");if(!b||answered||!cur||b.disabled)return;
+$("ch").onclick=e=>{const b=e.target.closest("button");if(!b||answered||!cur||b.disabled)return;disarm();
   if(step==="py")pyDone(b.dataset.m===cur[1],b);else if(step==="mean")finish(b.dataset.m===cur[2],b)};
-$("bAns").onclick=()=>{if(!cur)return;if(answered){next();return}if(step==="py")pyOk=false;finish(false,null)};
+/* answer / pinyin give up the word: ask for a second tap first */
+let armT=null;
+function disarm(){clearTimeout(armT);armT=null;for(const id of ["bAns","bPy"]){const b=$(id);if(b.dataset.arm){delete b.dataset.arm;b.classList.remove("warn");b.textContent=b.dataset.lbl}}}
+function armed(b,msg){if(b.dataset.arm){disarm();return true}
+  disarm();b.dataset.lbl=b.textContent;b.dataset.arm=1;b.classList.add("warn");b.textContent=msg;armT=setTimeout(disarm,3500);return false}
+$("bAns").onclick=()=>{if(!cur)return;if(answered){disarm();next();return}
+  if(!armed($("bAns"),"แตะอีกครั้งเพื่อเฉลย"))return;if(step==="py")pyOk=false;finish(false,null)};
 $("bPy").onclick=()=>{if(!cur)return;
-  if(step==="py"&&!answered){pyDone(false,null);return}
+  if(step==="py"&&!answered){if(!armed($("bPy"),"แตะอีกครั้งเพื่อดู"))return;pyDone(false,null);return}
   showPy=!showPy;$("cPy").className=showPy?"py":"py hide"};
 $("card").onclick=e=>{if(e.target.closest("#cWord,#cPy"))$("bPy").click()};
 $("bSpk").onclick=()=>{if(!cur||(step==="py"&&!answered))return;try{const u=new SpeechSynthesisUtterance(cur[0]);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("เบราว์เซอร์นี้อ่านออกเสียงไม่ได้")}};
@@ -395,7 +402,10 @@ $("bReset").onclick=()=>{const b=$("bReset");if(!b.dataset.sure){b.dataset.sure=
   P.v={};queueSave();delete b.dataset.sure;b.textContent="ล้างความคืบหน้าคำศัพท์";$("dSet").close();recent=[];next();toast("ล้างความคืบหน้าแล้ว")};
 
 /* ---------- boot ---------- */
-P=loadLocal()||P;renderLv();
+P=loadLocal()||P;
+/* one-time fix asked by the user: these words were already answered right 5 times */
+if(!P.fix1){for(const w of ["没有","得到"]){const r=P.v[w]||[0,0,0];P.v[w]=[MASTER,Math.max(r[1],MASTER),r[2]]}P.fix1=1;saveLocal()}
+renderLv();
 fetch("words.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{W=d;next()})
  .catch(()=>{$("card").innerHTML=`<div class="empty"><b>โหลดคำศัพท์ไม่สำเร็จ</b>ลองรีเฟรชหน้าอีกครั้ง</div>`});
 initCloud();
