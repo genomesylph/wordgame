@@ -49,6 +49,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--seal);outlin
 <div class="tabs" role="tablist">
   <button role="tab" id="tVoc" aria-selected="true">ทายศัพท์</button>
   <button role="tab" id="tGra" aria-selected="false">ไวยากรณ์</button>
+  <button role="tab" id="tHub" aria-selected="false">ฝึกเพิ่ม</button>
 </div>
 <div class="sync" id="sync"></div>
 <a class="move" id="mv" target="_blank" rel="noopener" hidden>ย้ายไปเวอร์ชันใหม่ที่ล็อกอินด้วย Google หรืออีเมลได้ พร้อมความคืบหน้าทั้งหมด →</a>
@@ -94,9 +95,13 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 16px 120px}
 .dock button.warn{background:var(--badSoft);color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad);font-size:14px}
 </style>
 <main id="voc">
+  <div id="vtop">
+  <div class="today" id="today"></div>
+  <div id="mbar"></div>
   <div class="lv" id="lv" aria-label="เลือกระดับ HSK"></div>
   <div class="stat"><span id="sMast">กำลังโหลดคำศัพท์…</span><span id="sAcc"></span></div>
   <div class="bar"><i id="pBar"></i></div>
+  </div>
   <section class="card" id="card" aria-live="polite">
     <span class="tag" id="cTag"></span>
     <span class="dots" id="cDots" title="ตอบถูกติดกัน (ครบ 5 = จำได้แล้ว)"></span>
@@ -147,6 +152,57 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 16px 120px}
 .res .sealbig{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:16px;background:var(--seal);color:#fff;font-size:44px;transform:rotate(-6deg);margin-bottom:10px}
 </style>
 <main id="gra"><div id="gv"></div></main>
+<style>
+#hub{display:none;padding-bottom:40px}
+.today{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin:2px 2px 0}
+.fire{font-weight:600;color:var(--mute);white-space:nowrap}.fire.on{color:light-dark(#c2410c,#fb923c)}
+.tbar{flex:1;display:block;height:7px;border-radius:9px;background:var(--chip);overflow:hidden}.tbar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .4s}
+.today>span:last-child{white-space:nowrap}
+.due{display:block;width:100%;border:0;border-radius:14px;background:light-dark(#fff4e5,#33270f);color:light-dark(#9a4d00,#f6b04d);min-height:44px;font-weight:600;font-size:14px;margin:8px 0 0}
+.mode{display:flex;align-items:center;gap:10px;background:var(--sealSoft);color:var(--seal);border-radius:14px;padding:6px 6px 6px 14px;margin:8px 0 0;font-size:14px}.mode span{flex:1}
+.mode button{border:0;background:var(--card);border-radius:10px;min-height:38px;padding:4px 12px;font-size:13px;color:var(--ink);white-space:nowrap}
+.card.wr .word.thq{margin:14px 0 2px;font-size:clamp(22px,6vw,32px)}.card.wr .py{min-height:26px}
+.word.thq{font-family:inherit;font-size:clamp(26px,7.5vw,40px);line-height:1.3;font-weight:600;margin:24px 0 8px}
+.play{width:96px;height:96px;border-radius:50%;border:0;background:var(--sealSoft);font-size:40px;margin:6px auto}
+.ch.hzc button{font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-size:28px;text-align:center;min-height:68px}
+.ch.two button small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.ch.wctl button{text-align:center;font-size:15px;min-height:50px}
+.wbox{box-sizing:content-box;position:relative;margin:8px auto 4px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);touch-action:none;display:grid;place-items:center;min-height:200px}
+.wbox svg.grid,.whost{position:absolute;inset:0}.wbox .grid line{stroke:var(--line);stroke-width:1;stroke-dasharray:5 6}
+.wbox .empty{padding:20px;font-size:14px}
+.wprog{font-size:13px;color:var(--mute);min-height:18px}
+.hb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px;margin:12px 0}
+.hh{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.hh h2{margin:0;font-size:18px}.hh>span{font-size:13px;color:var(--mute)}.hh .fire.big{font-size:15px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0;line-height:1.5}.note.bad{color:var(--bad)}
+.goalrow{font-size:15px;margin-top:6px}.goalrow b{font-size:30px;line-height:1.1}.okt{color:var(--ok);font-weight:600;font-size:14px}
+.tbar.lg{height:10px;margin:6px 0 14px}
+.chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:84px}
+.chart span{display:flex;flex-direction:column;align-items:center;gap:2px;height:100%}
+.chart em{flex:1;width:100%;display:flex;align-items:flex-end;background:var(--bg);border-radius:5px}
+.chart i{display:block;width:100%;border-radius:5px;background:var(--chip)}.chart i.some{background:light-dark(#e8b4bc,#6b2f37)}.chart i.hit{background:var(--ok)}
+.chart small{font-size:10px;color:var(--mute);line-height:1.2}
+.gchips{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mute)}
+.gchips button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:38px;min-width:46px;padding:2px 10px;font-size:14px}
+.gchips button[aria-pressed=true]{border-color:var(--seal);color:var(--seal);background:var(--sealSoft);font-weight:600}
+.srs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}
+.srs div{background:var(--bg);border-radius:12px;padding:8px 4px}.srs b{display:block;font-size:24px;line-height:1.2}.srs small{color:var(--mute);font-size:12px}
+.go:disabled{background:var(--chip);color:var(--mute);cursor:default}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.mgrid button{border:1.5px solid var(--line);background:var(--bg);border-radius:16px;padding:12px;text-align:left;min-height:104px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.mgrid button:active{transform:scale(.99)}.mgrid .mic{font-size:24px;line-height:1.2}.mgrid b{font-size:15px}.mgrid small{color:var(--mute);font-size:12px;line-height:1.4}
+.mlist{margin-top:6px}.mi{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mi .hz{font-size:24px;min-width:2.6em}.mi .mt{flex:1;font-size:14px;line-height:1.35}.mi .mt .pyt{display:block;margin-top:3px}.mi>b{font-size:12px;color:var(--bad);font-weight:600;white-space:nowrap}
+.tin{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px;width:100%;margin-top:10px}
+.brd{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.brd th,.brd td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.brd th:nth-child(2),.brd td:nth-child(2){text-align:left;white-space:normal;width:100%}.brd th{font-size:12px;color:var(--mute);font-weight:500}
+.brd tr.me td{background:var(--sealSoft);font-weight:600}
+.lbset{margin-top:12px;font-size:14px}.lbset summary{cursor:pointer;color:var(--mute);min-height:36px;display:flex;align-items:center}
+.exs{margin-top:14px}.exi{position:relative;padding:10px 48px 10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+.exi .z{font-size:20px;line-height:1.45}.exi .th{color:var(--mute);font-size:14px;margin-top:2px}
+.say{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;border-radius:50%;background:var(--chip);font-size:17px}
+</style>
+<main id="hub"><div id="hv"></div></main>
 
 <div class="dock" id="dock"><div>
   <button class="spk" id="bSpk" aria-label="ฟังเสียงอ่าน"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -238,11 +294,22 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   .ib{min-height:44px;padding:8px 18px;font-size:15px}
   .tabs button{min-height:46px;font-size:17px}.sync{font-size:14px;margin-top:8px}
   main{max-width:1040px;padding:10px 24px 150px}
-  #voc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:28px;align-items:start}
-  #voc>.lv,#voc>.stat,#voc>.bar{grid-column:1/-1}
-  #voc>.card{grid-column:1;grid-row:4/span 3;min-height:clamp(300px,calc(100vh - 380px),440px);display:flex;flex-direction:column;justify-content:center;padding:40px 28px}
+  #voc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:28px;align-items:start}
+  #voc>#vtop{grid-column:1/-1;grid-row:1}
+  #voc>.card{grid-column:1;grid-row:2/span 3;min-height:clamp(300px,calc(100vh - 380px),440px);display:flex;flex-direction:column;justify-content:center;padding:40px 28px}
   #voc>.stepL,#voc>.ch,#voc>.fb2{grid-column:2}
-  #voc>.stepL{grid-row:4;margin:0 2px 10px;font-size:16px}#voc>.ch{grid-row:5;margin-top:0}#voc>.fb2{grid-row:6}
+  #voc>.stepL{grid-row:2;margin:0 2px 10px;font-size:16px}#voc>.ch{grid-row:3;margin-top:0}#voc>.fb2{grid-row:4}
+  .today{font-size:15px;margin-bottom:4px}.tbar{height:9px}.due,.mode{font-size:16px;min-height:50px}.mode button{font-size:15px;min-height:42px}
+  .word.thq{font-size:clamp(34px,3.6vw,48px);margin:24px 0 10px}.card.wr .word.thq{font-size:34px;margin:12px 0 4px}.play{width:120px;height:120px;font-size:52px}
+  .ch.two.hzc button{font-size:42px;min-height:100px}.ch.two button small{font-size:14px}.ch.wctl button{font-size:18px;min-height:60px}.wprog{font-size:15px}
+  #hub{max-width:980px}.hb{padding:20px 24px 22px;border-radius:22px;margin:16px 0}.hh h2{font-size:22px}.hh>span{font-size:15px}.hh .fire.big{font-size:18px}
+  .note{font-size:15px}.goalrow{font-size:18px}.goalrow b{font-size:40px}.chart{height:120px;gap:6px}.chart small{font-size:12px}
+  .gchips{font-size:15px}.gchips button{min-height:44px;min-width:56px;font-size:16px}
+  .srs b{font-size:32px}.srs small{font-size:14px}.srs div{padding:12px}
+  .mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.mgrid button{min-height:140px;padding:16px}.mgrid .mic{font-size:32px}.mgrid b{font-size:18px}.mgrid small{font-size:14px}
+  .mlist{columns:2;column-gap:28px}.mi{break-inside:avoid}.mi .hz{font-size:30px}.mi .mt{font-size:16px}.mi>b{font-size:14px}
+  .brd{font-size:17px}.brd th{font-size:14px}.tin{font-size:17px;max-width:420px}
+  .exi .z{font-size:28px}.exi .th{font-size:18px}.say{width:46px;height:46px;font-size:20px}
   .lv{gap:10px}.lv button{min-height:46px;font-size:16px}.stat{font-size:15px}.bar{height:8px;margin-bottom:20px}
   .card .tag{font-size:14px;left:20px;top:16px}.dots{left:20px;top:42px}.dots i{width:10px;height:10px}
   .info{width:52px;height:52px;right:10px;top:10px}.info span{width:32px;height:32px;font-size:18px}
@@ -285,8 +352,15 @@ function upgrade(o){if(o&&o.vs!==VS){o.v={};o.vs=VS}return o}
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LK)||"null");if(s&&s.v)return upgrade(s)}catch(e){}return null}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}}
 function merge(a,b){ // keep, per word, the record with more attempts
-  b=upgrade({...b});const nb=(b.t||0)>(a.t||0);const o={v:{...a.v},vs:VS,n:Math.max(a.n||0,b.n||0),fix1:a.fix1||b.fix1,lv:nb?b.lv:a.lv,ua:nb?b.ua:a.ua,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
-  for(const k in b.v){const x=o.v[k],y=b.v[k];if(x&&x[0]>=MASTER&&y[0]<MASTER)continue;if(!x||(y[0]>=MASTER&&x[0]<MASTER)||(y[1]+y[2])>(x[1]+x[2]))o.v[k]=y}
+  b=upgrade({...b});const nb=(b.t||0)>(a.t||0),pk=(k,d)=>nb?(b[k]??a[k]??d):(a[k]??b[k]??d);
+  const o={v:{...a.v},vs:VS,n:Math.max(a.n||0,b.n||0),fix1:a.fix1||b.fix1,lv:nb?b.lv:a.lv,ua:nb?b.ua:a.ua,g:{...a.g},t:Math.max(a.t||0,b.t||0),
+    goal:pk("goal"),nm:pk("nm"),lb:pk("lb"),wo:pk("wo"),d:{...(a.d||{})},x:{...(a.x||{})},wr:{...(a.wr||{})}};
+  for(const k in b.v){const x=o.v[k],y=b.v[k];
+    if(x&&x[0]>=MASTER&&y[0]>=MASTER){if((y[5]||0)>(x[5]||0))o.v[k]=y;continue}
+    if(x&&x[0]>=MASTER&&y[0]<MASTER)continue;if(!x||(y[0]>=MASTER&&x[0]<MASTER)||(y[1]+y[2])>(x[1]+x[2]))o.v[k]=y}
+  for(const k in (b.d||{}))o.d[k]=Math.max(o.d[k]||0,b.d[k]);
+  for(const f of ["x","wr"])for(const k in (b[f]||{})){const x=o[f][k],y=b[f][k];if(!x||(y[0]+y[1])>(x[0]+x[1]))o[f][k]=y}
+  for(const f of ["goal","nm","lb","wo"])if(o[f]===undefined)delete o[f];
   for(const k in (b.g||{})){const x=o.g[k]||{},y=b.g[k];o.g[k]={s:Math.max(x.s||0,y.s||0),p:!!(x.p||y.p)}}
   return o}
 let dbRef=null,dirty=false,writing=false,wt,syncName="บัญชี Claude";
@@ -302,13 +376,13 @@ async function initCloud(){
     const tm=setTimeout(()=>setSync("ยังโหลดจากบัญชีไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน"),10000);
     const snap=await dbRef.get();clearTimeout(tm);
     const d=snap&&(snap.data?snap.data():snap);
-    if(d&&d.p){try{P=merge(P,JSON.parse(d.p));saveLocal();renderLv();next();if(GR&&gView.v==="list")gList()}catch(e){}}
+    if(d&&d.p){try{P=merge(P,JSON.parse(d.p));saveLocal();refreshAll()}catch(e){}}
     setSync("ซิงก์กับบัญชี Claude แล้ว");queueSave();
   }catch(e){dbRef=null;setSync("บันทึกความคืบหน้าไว้ในเครื่องนี้")}
 }
 function queueSave(){P.t=Date.now();saveLocal();if(!dbRef)return;dirty=true;clearTimeout(wt);wt=setTimeout(flush,2500)}
 async function flush(){if(!dbRef||!dirty||writing)return;writing=true;dirty=false;
-  try{await dbRef.set({p:JSON.stringify(P),at:Date.now()});setSync("ซิงก์กับ"+syncName+" แล้ว")}
+  try{await dbRef.set({p:JSON.stringify(P),at:Date.now()});setSync("ซิงก์กับ"+syncName+" แล้ว");boardPush()}
   catch(e){setSync("ซิงก์ไม่สำเร็จ จะลองใหม่");dirty=true}
   writing=false;if(dirty){clearTimeout(wt);wt=setTimeout(flush,4000)}}
 addEventListener("pagehide",()=>{saveLocal();flush()});
@@ -322,7 +396,7 @@ $("lv").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=+b.d
   queueSave();renderLv();recent=[];next()};
 
 /* ---------- quiz ---------- */
-const rec=w=>P.v[w]||[0,0,0]; // [streak, correct, wrong]
+const rec=w=>P.v[w]||[0,0,0]; // [streak, correct, wrong, lastTurn, srsStage, dueDay]
 const mastered=w=>rec(w)[0]>=MASTER;
 function pool(){return W.filter(x=>P.lv.includes(x[3]))}
 function stats(){if(!W.length)return;const p=pool(),m=p.filter(x=>mastered(x[0])).length;
@@ -330,6 +404,47 @@ function stats(){if(!W.length)return;const p=pool(),m=p.filter(x=>mastered(x[0])
   $("sMast").textContent=`จำได้แล้ว ${m.toLocaleString()} / ${p.length.toLocaleString()} คำ`;
   $("sAcc").textContent=t?`ตอบถูก ${Math.round(c/t*100)}%`:"";
   $("pBar").style.width=(p.length?m/p.length*100:0)+"%"}
+
+/* ---- days, daily goal, streak ---- */
+const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const dk=n=>new Date(n*864e5).toISOString().slice(0,10);
+const dayCnt=n=>(P.d&&P.d[dk(n)])||0;
+const goal=()=>P.goal||20;
+function streak(){const t=dayNo();let d=dayCnt(t)>=goal()?t:t-1,s=0;while(dayCnt(d)>=goal()&&s<5000){s++;d--}return s}
+function bump(){P.d=P.d||{};const k=dk(dayNo()),v=(P.d[k]||0)+1;P.d[k]=v;
+  const ks=Object.keys(P.d).sort();if(ks.length>400)for(const x of ks.slice(0,ks.length-400))delete P.d[x];
+  if(v===goal())setTimeout(()=>toast(`🎉 ครบเป้าวันนี้ ${goal()} ข้อแล้ว · สตรีก ${streak()} วัน`),900);
+  renderToday()}
+function renderToday(){const t=dayCnt(dayNo()),g=goal(),s=streak();
+  $("today").innerHTML=`<span class="fire${s?" on":""}">🔥 ${s} วัน</span><span class="tbar"><i style="width:${Math.min(100,t/g*100)}%"></i></span><span>วันนี้ ${t}/${g} ข้อ</span>`}
+
+/* ---- spaced review of learned words ---- */
+const INTV=[1,3,7,14,30,60,120];
+const dueDay=r=>r[5]==null?0:r[5]; // learned before reviews existed: due now
+function dueList(){const t=dayNo();return W.filter(x=>{const r=P.v[x[0]];return r&&r[0]>=MASTER&&dueDay(r)<=t})}
+function dueBetween(a,b){let n=0;for(const k in P.v){const r=P.v[k];if(r[0]>=MASTER){const d=dueDay(r);if(d>=a&&d<=b)n++}}return n}
+
+/* ---- extra practice records (do not touch the learned streak) ---- */
+const xr=w=>(P.x&&P.x[w])||[0,0];
+function xgrade(w,ok){P.x=P.x||{};const r=[...xr(w)];r[ok?0:1]++;P.x[w]=r;bump();queueSave()}
+const wrongN=w=>(P.v[w]?P.v[w][2]:0)+xr(w)[1];
+function mistakes(){return W.filter(x=>wrongN(x[0])>0&&!mastered(x[0])).sort((a,b)=>wrongN(b[0])-wrongN(a[0])).slice(0,40)}
+
+/* ---- modes ---- */
+let vMode="learn",curTab="v";
+const MODES={learn:"",review:"ทบทวนตามรอบ",mist:"ฝึกคำที่ผิดบ่อย",rev:"กลับด้าน ไทย → จีน",listen:"ฟังแล้วเลือกคำ",tone:"ฝึกวรรณยุกต์",write:"ฝึกเขียน"};
+const ONE=new Set(["rev","listen","tone"]);
+const TWO=new Set(["learn","review","mist"]);
+function setMode(m){vMode=m;recent=[];stopWriter();tab("v");next();scrollTo(0,0)}
+function renderMbar(){
+  const lvOn=!["review","mist","write"].includes(vMode),stOn=vMode==="learn";
+  document.querySelector("#voc #lv").style.display=lvOn?"":"none";
+  for(const s of [".stat",".bar"])document.querySelector("#voc "+s).style.display=stOn?"":"none";
+  if(vMode==="learn"){const n=W.length?dueList().length:0;$("mbar").innerHTML=n?`<button class="due" data-mode="review">📅 ถึงรอบทบทวน ${n} คำ · เริ่มทบทวน →</button>`:"";return}
+  let extra="";if(vMode==="review")extra=` · เหลือ ${dueList().length} คำ`;if(vMode==="mist")extra=` · ${mistakes().length} คำ`;
+  $("mbar").innerHTML=`<div class="mode"><span><b>${MODES[vMode]}</b>${extra}</span><button data-mode="learn">กลับโหมดปกติ</button></div>`}
+$("mbar").onclick=e=>{const b=e.target.closest("[data-mode]");if(b)setMode(b.dataset.mode)};
+
 /* Picking: new words come first, in random order, so every word in the chosen
    levels is shown before old ones come round again. Mixed in: a word answered
    wrong returns after ~6 other words, a word answered right returns after ~60
@@ -338,7 +453,20 @@ const GAP_WRONG=6,GAP_RIGHT=60;
 const lastAt=w=>{const r=P.v[w];return r?(r[3]||1):0};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function oldest(a){let m=Infinity,o=[];for(const x of a){const t=lastAt(x[0]);if(t<m){m=t;o=[x]}else if(t===m)o.push(x)}return rnd(o)}
+function pickFrom(list){if(!list.length)return null;let src=list.length>RECENT?list.filter(x=>!recent.includes(x[0])):list.filter(x=>x[0]!==recent[0]);return rnd(src.length?src:list)}
+/* single characters TTS may read with another tone than the card shows */
+const POLY=new Set([..."了着得地的长行还都觉为好重种只少便乐发数正相要教假差空场量当分和处调背几结难应看转落没干系藏弹降卷朝奇薄冲恶扇盛似省尽仔传参大会给更号划济间将角解累模宁片仆强切亲区曲任散色舍什识属说宿体听为鲜削兴血要晕载扎占涨折中钻作一不哪那这吗呢吧啊么个们子头上下里"]);
+let POLY2=null;
+function toneItems(){
+  if(!POLY2){const m={};for(const x of W)if(x[0].length===1)(m[x[0]]=m[x[0]]||new Set()).add(x[1].toLowerCase());POLY2=new Set(Object.keys(m).filter(k=>m[k].size>1))}
+  const ok=x=>x[0].length===1&&!POLY.has(x[0])&&!POLY2.has(x[0])&&!/\s/.test(x[1])&&toneOf(x[1])>0;
+  const p=pool().filter(ok);return p.length>=8?p:W.filter(x=>x[3]<=2&&ok(x))}
 function pickWord(){
+  if(vMode==="review"){const d=dueList();return pickFrom(d)}
+  if(vMode==="mist")return pickFrom(mistakes());
+  if(vMode==="tone")return pickFrom(toneItems());
+  if(ONE.has(vMode)||vMode==="write"){let p=pool();if(vMode==="write")p=p.filter(x=>x[0].length<=3&&/^[一-鿿]+$/.test(x[0]));
+    const seen=p.filter(x=>P.v[x[0]]);return pickFrom(seen.length>=8&&Math.random()<.7?seen:p)}
   const live=pool().filter(x=>!mastered(x[0]));if(!live.length)return null;
   const n=P.n||0,src=live.length>RECENT?live.filter(x=>!recent.includes(x[0])):live;
   const wrongDue=[],rightDue=[],unseen=[];
@@ -361,6 +489,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 const TM={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù","ü":"ǖǘǚǜ"};
 const MARKED=/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]/;
 function bare(c){const l=c.toLowerCase();for(const v in TM){if(TM[v].includes(l))return c===l?v:v.toUpperCase()}return c}
+const bareAll=s=>[...s.toLowerCase()].map(bare).join("").replace(/[^a-zü]/g,"");
 function toneOf(syl){for(const c of syl){const l=c.toLowerCase();for(const v in TM){const k=TM[v].indexOf(l);if(k>=0)return k+1}}return 0}
 function setTone(syl,t){const b=[...syl].map(bare).join(""),low=b.toLowerCase();if(!t)return b;
   let i=low.indexOf("a");if(i<0)i=low.indexOf("e");if(i<0&&low.includes("ou"))i=low.indexOf("o");
@@ -376,19 +505,50 @@ function pinyinOpts(w){
   const same=W.filter(x=>x[0]!==w[0]&&x[1].split(" ").length===tk.length&&x[0].length===w[0].length);
   tries=0;while(out.length<3&&tries++<60){const x=(same.length?same:W)[Math.floor(Math.random()*(same.length||W.length))];if(x&&!seen.has(x[1])){seen.add(x[1]);out.push(x[1])}}
   return out}
+/* three other words that look or sound alike, never with the same reading */
+function hzOpts(w){
+  const bw=bareAll(w[1]),fs=bareAll(w[1].split(" ")[0]);
+  const c=W.filter(x=>x[0]!==w[0]&&x[0].length===w[0].length&&x[1].toLowerCase()!==w[1].toLowerCase()&&x[2]!==w[2]);
+  const score=x=>(bareAll(x[1])===bw?4:0)+(vMode==="listen"&&bareAll(x[1].split(" ")[0])===fs?2:0)+([...x[0]].some(ch=>w[0].includes(ch))?2:0)+(Math.abs(x[3]-w[3])<=1?1:0)+Math.random()*2.5;
+  const top=c.map(x=>[score(x),x]).sort((a,b)=>b[0]-a[0]).slice(0,10).map(a=>a[1]);
+  const out=[],seen=new Set([w[1].toLowerCase()]);for(const x of shuffle(top)){if(out.length<3&&!seen.has(x[1].toLowerCase())){seen.add(x[1].toLowerCase());out.push(x)}}
+  return out}
+
+/* ---- speech ---- */
+let ZV=null;
+function zhVoice(){if(ZV)return ZV;try{const vs=speechSynthesis.getVoices();ZV=vs.find(v=>/^zh[-_]CN/i.test(v.lang))||vs.find(v=>/^(zh|cmn)/i.test(v.lang))||null}catch(e){}return ZV}
+try{speechSynthesis.addEventListener("voiceschanged",()=>{ZV=null;zhVoice()})}catch(e){}
+function speak(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";const v=zhVoice();if(v)u.voice=v;u.rate=rate||.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("เบราว์เซอร์นี้อ่านออกเสียงไม่ได้")}}
+
 let step="py",pyOk=false;
-function setStep(st){step=st;$("stepL").textContent=st==="py"?"1/2 · เลือกคำอ่าน (พินอิน)":st==="mean"?"2/2 · เลือกความหมาย":"";
-  $("ch").className="ch"+(st==="py"?" two":"")}
+const STEPL={py:"1/2 · เลือกคำอ่าน (พินอิน)",mean:"2/2 · เลือกความหมาย",rev:"เลือกคำจีนที่ตรงกับความหมาย",listen:"ฟังแล้วเลือกคำที่ได้ยิน (แตะ 🔊 เพื่อฟังซ้ำ)",tone:"ฟังแล้วเลือกวรรณยุกต์ (แตะ 🔊 เพื่อฟังซ้ำ)",write:"เขียนตามลำดับขีด"};
+function setStep(st){step=st;$("stepL").textContent=STEPL[st]||"";
+  $("ch").className="ch"+(st==="py"||st==="tone"?" two":st==="rev"||st==="listen"?" two hzc":st==="write"?" two wctl":"")}
+const DOTS=s=>Array.from({length:MASTER},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
+const SHELL=`<span class="tag" id="cTag"></span><span class="dots" id="cDots"></span><button class="info" id="bInfo" aria-label="ที่มาของตัวอักษรและเทคนิคจำ"><span>i</span></button><div class="word hz" id="cWord"></div><div class="py hide" id="cPy"></div><div class="mean" id="cMean"></div>`;
+function emptyCard(){const t=dayNo();let h;
+  if(vMode==="review")h=`<b>ทบทวนครบแล้ววันนี้ 🎉</b>พรุ่งนี้มีคำถึงรอบ ${dueBetween(t+1,t+1)} คำ`;
+  else if(vMode==="mist")h=`<b>ไม่มีคำที่ผิดค้างอยู่</b>คำที่เคยตอบผิดจำได้ครบแล้ว`;
+  else if(vMode==="learn")h=`<b>จำได้ครบทุกคำแล้ว</b>ในระดับที่เลือกไม่มีคำเหลือให้ทาย ลองเลือก HSK ระดับอื่นเพิ่ม`;
+  else h=`<b>ไม่มีคำให้ฝึก</b>ลองเลือก HSK ระดับอื่นเพิ่ม`;
+  $("card").innerHTML=`<div class="empty">${h}${vMode!=="learn"?`<br><button class="go alt" data-mode="learn" style="max-width:260px">กลับโหมดปกติ</button>`:""}</div>`;
+  $("ch").innerHTML="";setStep("");$("fb2").textContent="";$("bAns").disabled=$("bPy").disabled=$("bSpk").disabled=true}
 function next(){
-  if(!W.length)return;answered=false;showPy=false;pyOk=false;cur=pickWord();stats();
-  $("bAns").textContent="เฉลย";$("bAns").classList.remove("main");$("bAns").disabled=false;$("bPy").disabled=false;$("bSpk").disabled=true;
-  if(!cur){$("card").innerHTML=`<div class="empty"><b>จำได้ครบทุกคำแล้ว</b>ในระดับที่เลือกไม่มีคำเหลือให้ทาย ลองเลือก HSK ระดับอื่นเพิ่ม</div>`;$("ch").innerHTML="";setStep("");
-    $("bAns").disabled=$("bPy").disabled=$("bSpk").disabled=true;return}
-  if(!$("cWord"))$("card").innerHTML=`<span class="tag" id="cTag"></span><span class="dots" id="cDots"></span><button class="info" id="bInfo" aria-label="ที่มาของตัวอักษรและเทคนิคจำ"><span>i</span></button><div class="word hz" id="cWord"></div><div class="py hide" id="cPy"></div><div class="mean" id="cMean"></div>`;
+  if(!W.length)return;stopWriter();$("card").classList.remove("wr");answered=false;showPy=false;pyOk=false;cur=pickWord();stats();renderMbar();
+  $("bAns").textContent="เฉลย";$("bAns").classList.remove("main");$("bAns").disabled=false;$("bPy").disabled=false;$("bSpk").disabled=!(vMode==="listen"||vMode==="tone"||vMode==="write");
+  if(!cur){emptyCard();return}
+  if(!$("cWord"))$("card").innerHTML=SHELL;
   recent=[cur[0],...recent.filter(w=>w!==cur[0])].slice(0,RECENT);
-  $("cTag").textContent="HSK "+cur[3];
-  const s=rec(cur[0])[0];$("cDots").innerHTML=Array.from({length:MASTER},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
-  $("bInfo").classList.remove("on");$("cWord").textContent=cur[0];$("cPy").textContent=cur[1];$("cPy").className="py hide";$("cMean").textContent="";$("fb2").textContent="";
+  $("cTag").textContent="HSK "+cur[3]+(vMode!=="learn"?" · "+MODES[vMode]:"");
+  $("cDots").innerHTML=TWO.has(vMode)?DOTS(rec(cur[0])[0]):"";
+  $("bInfo").classList.remove("on");$("cWord").className="word hz";$("cWord").textContent=cur[0];$("cPy").textContent=cur[1];$("cPy").className="py hide";$("cMean").textContent="";$("fb2").textContent="";
+  if(vMode==="rev"){$("cWord").className="word thq";$("cWord").textContent=cur[2];$("cPy").textContent="";$("cPy").className="py";$("bPy").disabled=true;setStep("rev");
+    $("ch").innerHTML=shuffle([cur,...hzOpts(cur)]).map(x=>`<button data-m="${esc(x[0])}">${esc(x[0])}</button>`).join("");return}
+  if(vMode==="listen"||vMode==="tone"){$("cWord").className="word";$("cWord").innerHTML=`<button class="play" id="bPlay" aria-label="ฟังอีกครั้ง">🔊</button>`;$("cPy").textContent="";$("cPy").className="py";$("bPy").disabled=true;setStep(vMode);
+    $("ch").innerHTML=vMode==="tone"?[["1","ā","เสียงสูงคงที่"],["2","á","เสียงขึ้น"],["3","ǎ","ลงแล้วขึ้น"],["4","à","เสียงลง"]].map(t=>`<button data-m="${t[0]}"><b>เสียง ${t[0]}</b> ${t[1]}<small>${t[2]}</small></button>`).join("")
+      :shuffle([cur,...hzOpts(cur)]).map(x=>`<button data-m="${esc(x[0])}">${esc(x[0])}</button>`).join("");
+    setTimeout(()=>{if(cur&&!answered)speak(cur[0])},300);return}
+  if(vMode==="write"){startWrite();return}
   setStep("py");
   $("ch").innerHTML=shuffle([cur[1],...pinyinOpts(cur)]).map(o=>`<button data-m="${esc(o)}">${esc(o)}</button>`).join("")}
 function showMeanStep(){setStep("mean");$("bSpk").disabled=false;
@@ -398,16 +558,32 @@ function pyDone(ok,picked){pyOk=ok;showPy=true;$("cPy").className="py";
   $("fb2").className="fb2 "+(ok?"ok":"bad");$("fb2").textContent=ok?"คำอ่านถูกต้อง":"คำอ่านที่ถูกคือ "+cur[1];
   setTimeout(()=>{if(cur&&step==="py"&&!answered)showMeanStep()},ok?550:1300)}
 function reveal(){showPy=true;$("cPy").className="py";$("cMean").textContent=cur[2]}
-function grade(ok){const r=[...rec(cur[0])];if(ok){r[0]++;r[1]++}else{r[0]=0;r[2]++}P.n=(P.n||0)+1;r[3]=P.n;P.v[cur[0]]=r;queueSave();
-  const s=r[0];$("cDots").innerHTML=Array.from({length:MASTER},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
-  if(ok&&s>=MASTER)toast(`จำ ${cur[0]} ได้แล้ว จะไม่ถามคำนี้อีก`);stats()}
+function grade(ok){const r=[...rec(cur[0])],was=r[0]>=MASTER;let msg="";
+  if(vMode==="review"&&was){
+    if(ok){r[1]++;r[4]=Math.min((r[4]||0)+1,INTV.length-1);r[5]=dayNo()+INTV[r[4]];msg=`ทบทวน ${cur[0]} ผ่าน · รอบหน้าอีก ${INTV[r[4]]} วัน`}
+    else{r[0]=0;r[2]++;r[4]=0;r[5]=null;msg=`${cur[0]} กลับไปอยู่ในคำที่ต้องฝึกใหม่`}}
+  else{if(ok){r[0]++;r[1]++}else{r[0]=0;r[2]++}
+    if(!was&&r[0]>=MASTER){r[4]=0;r[5]=dayNo()+INTV[0];msg=`จำ ${cur[0]} ได้แล้ว · จะกลับมาให้ทบทวนพรุ่งนี้`}}
+  P.n=(P.n||0)+1;r[3]=P.n;P.v[cur[0]]=r;bump();queueSave();
+  $("cDots").innerHTML=DOTS(r[0]);if(msg)toast(msg);stats();renderMbar()}
 function finish(meanOk,picked){answered=true;reveal();infoBtn();const ok=pyOk&&meanOk;grade(ok);$("bSpk").disabled=false;
   if(step==="mean")for(const b of $("ch").children){b.disabled=true;if(b.dataset.m===cur[2])b.classList.add("ok");else if(b===picked)b.classList.add("bad");else b.classList.add("dim")}
   else{for(const b of $("ch").children){b.disabled=true;if(b.dataset.m===cur[1])b.classList.add("ok");else b.classList.add("dim")}}
   $("fb2").className="fb2 "+(ok?"ok":"bad");
   $("fb2").textContent=ok?"ถูกทั้งคำอ่านและความหมาย":`คำอ่าน${pyOk?"ถูก":"ผิด"} · ความหมาย${meanOk?"ถูก":"ผิด"} — นับว่ายังไม่ผ่านคำนี้`;
   setStep("");$("bAns").textContent="ข้อต่อไป";$("bAns").classList.add("main")}
-$("ch").onclick=e=>{const b=e.target.closest("button");if(!b||answered||!cur||b.disabled)return;disarm();
+function afterAnswer(){setStep("");$("bAns").textContent="ข้อต่อไป";$("bAns").classList.add("main");$("bSpk").disabled=false;$("bPy").disabled=false}
+function oneDone(ok,picked){answered=true;const key=vMode==="tone"?String(toneOf(cur[1])):cur[0];
+  for(const b of $("ch").children){b.disabled=true;if(b.dataset.m===key)b.classList.add("ok");else if(b===picked)b.classList.add("bad");else b.classList.add("dim")}
+  $("cWord").className="word hz";$("cWord").textContent=cur[0];$("cPy").textContent=cur[1];$("cPy").className="py";$("cMean").textContent=cur[2];showPy=true;
+  xgrade(cur[0],ok);infoBtn();
+  $("fb2").className="fb2 "+(ok?"ok":"bad");
+  $("fb2").textContent=ok?"ถูกต้อง":vMode==="tone"?`ยังไม่ถูก ${cur[0]} ${cur[1]} คือเสียง ${key}`:`ยังไม่ถูก คำที่ถูกคือ ${cur[0]}`;
+  afterAnswer()}
+$("ch").onclick=e=>{const b=e.target.closest("button");if(!b||!cur||b.disabled)return;
+  if(vMode==="write"){writeBtn(b);return}
+  if(answered)return;disarm();
+  if(ONE.has(vMode)){oneDone(b.dataset.m===(vMode==="tone"?String(toneOf(cur[1])):cur[0]),b);return}
   if(step==="py")pyDone(b.dataset.m===cur[1],b);else if(step==="mean")finish(b.dataset.m===cur[2],b)};
 /* answer / pinyin give up the word: ask for a second tap first */
 let armT=null;
@@ -415,15 +591,60 @@ function disarm(){clearTimeout(armT);armT=null;for(const id of ["bAns","bPy"]){c
 function armed(b,msg){if(b.dataset.arm){disarm();return true}
   disarm();b.dataset.lbl=b.textContent;b.dataset.arm=1;b.classList.add("warn");b.textContent=msg;armT=setTimeout(disarm,3500);return false}
 $("bAns").onclick=()=>{if(!cur)return;if(answered){disarm();next();return}
-  if(!armed($("bAns"),"แตะอีกครั้งเพื่อเฉลย"))return;if(step==="py")pyOk=false;finish(false,null)};
+  if(!armed($("bAns"),"แตะอีกครั้งเพื่อเฉลย"))return;
+  if(ONE.has(vMode)){oneDone(false,null);return}
+  if(vMode==="write"){writeGiveUp();return}
+  if(step==="py")pyOk=false;finish(false,null)};
 $("bPy").onclick=()=>{if(!cur)return;
-  if(step==="py"&&!answered){if(!armed($("bPy"),"แตะอีกครั้งเพื่อดู"))return;pyDone(false,null);return}
+  if(TWO.has(vMode)&&step==="py"&&!answered){if(!armed($("bPy"),"แตะอีกครั้งเพื่อดู"))return;pyDone(false,null);return}
   showPy=!showPy;$("cPy").className=showPy?"py":"py hide"};
-$("card").onclick=e=>{if(e.target.closest("#cWord,#cPy"))$("bPy").click()};
-$("bSpk").onclick=()=>{if(!cur||(step==="py"&&!answered))return;try{const u=new SpeechSynthesisUtterance(cur[0]);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("เบราว์เซอร์นี้อ่านออกเสียงไม่ได้")}};
-addEventListener("keydown",e=>{if($("dSet").open||$("dInfo").open||$("dAcc").open||$("voc").style.display==="none")return;
+$("card").onclick=e=>{if(e.target.closest("#bPlay")){if(cur)speak(cur[0]);return}
+  const m=e.target.closest("[data-mode]");if(m){setMode(m.dataset.mode);return}
+  if(e.target.closest("#cWord,#cPy")&&!$("bPy").disabled)$("bPy").click()};
+$("bSpk").onclick=()=>{if(!cur||(TWO.has(vMode)&&step==="py"&&!answered)||(vMode==="rev"&&!answered))return;speak(cur[0])};
+addEventListener("keydown",e=>{if($("dSet").open||$("dInfo").open||$("dAcc").open||$("voc").style.display==="none"||/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;
   if(/^[1-4]$/.test(e.key)&&!answered){const b=$("ch").children[+e.key-1];if(b)b.click()}
-  else if(e.key==="Enter"||e.key===" "){e.preventDefault();$("bAns").click()}else if(e.key==="p")$("bPy").click()});
+  else if(e.key==="Enter"||e.key===" "){e.preventDefault();$("bAns").click()}else if(e.key==="p")$("bPy").click();else if(e.key==="s")$("bSpk").click()});
+
+/* ---------- writing practice (Hanzi Writer, loaded on first use) ---------- */
+let hwLoad=null,writer=null,wst=null;
+function loadHW(){if(window.HanziWriter)return Promise.resolve(window.HanziWriter);
+  if(!hwLoad)hwLoad=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js";
+    s.onload=()=>window.HanziWriter?res(window.HanziWriter):rej();s.onerror=()=>{hwLoad=null;rej()};document.head.appendChild(s)});return hwLoad}
+function col(v){const p=document.createElement("span");p.style.color=`var(${v})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c}
+function stopWriter(){if(writer){try{writer.cancelQuiz()}catch(e){}writer=null}}
+function gridSvg(s){const h=s/2;return`<svg class="grid" width="${s}" height="${s}" aria-hidden="true"><line x1="0" y1="0" x2="${s}" y2="${s}"/><line x1="${s}" y1="0" x2="0" y2="${s}"/><line x1="${h}" y1="0" x2="${h}" y2="${s}"/><line x1="0" y1="${h}" x2="${s}" y2="${h}"/></svg>`}
+function startWrite(){setStep("write");$("card").classList.add("wr");
+  $("cWord").className="word thq";$("cWord").textContent=cur[2];$("cPy").className="py hide";
+  $("cMean").innerHTML=`<div class="wbox" id="wbox"><div class="empty">กำลังโหลดตัวฝึกเขียน…</div></div><div class="wprog" id="wprog"></div>`;
+  $("ch").innerHTML=`<button data-w="anim">ดูวิธีเขียน</button><button data-w="outline">${P.wo===false?"แสดง":"ซ่อน"}เส้นจาง</button>`;
+  wst={chars:[...cur[0]],i:0,miss:0,gave:false};const w=cur;
+  loadHW().then(()=>{if(cur===w&&vMode==="write"&&!answered)writeChar()})
+    .catch(()=>{if($("wbox"))$("wbox").innerHTML=`<div class="empty">โหลดตัวฝึกเขียนไม่ได้ ต้องต่ออินเทอร์เน็ต</div>`})}
+function wSize(){const w=$("card").clientWidth-40;return Math.round(Math.max(190,Math.min(innerWidth>=900?360:300,w,innerHeight-(innerWidth>=900?330:440))))}
+function quizOpts(){return{onMistake:()=>{wst.miss++},onComplete:()=>{const w=cur;setTimeout(()=>{if(cur===w&&!answered)wNext()},650)}}}
+function writeChar(){const c=wst.chars[wst.i],box=$("wbox");if(!box)return;const sz=wSize();
+  box.style.width=box.style.height=sz+"px";box.innerHTML=gridSvg(sz)+`<div class="whost" id="whost"></div>`;
+  $("wprog").textContent=wst.chars.length>1?`ตัวที่ ${wst.i+1} / ${wst.chars.length}`:"";
+  try{writer=HanziWriter.create($("whost"),c,{width:sz,height:sz,padding:14,showCharacter:false,showOutline:P.wo!==false,
+    strokeColor:col("--ink"),outlineColor:col("--line"),drawingColor:col("--seal"),highlightColor:col("--ok"),radicalColor:null,
+    drawingWidth:Math.max(14,Math.round(sz/18)),showHintAfterMisses:3,highlightOnComplete:true,strokeAnimationSpeed:1.2,delayBetweenStrokes:180,
+    onLoadCharDataError:()=>{box.innerHTML=`<div class="empty">ยังไม่มีข้อมูลลำดับขีดของ ${esc(c)}</div>`;setTimeout(()=>{if(!answered)wNext()},900)}});
+    writer.quiz(quizOpts())}catch(e){box.innerHTML=`<div class="empty">เปิดตัวฝึกเขียนไม่ได้</div>`}}
+function wNext(){wst.i++;if(wst.i<wst.chars.length)writeChar();else wDone()}
+function wDone(){if(answered)return;answered=true;const n=wst.chars.length,ok=!wst.gave&&wst.miss<=n*2;
+  P.wr=P.wr||{};const r=[...(P.wr[cur[0]]||[0,0])];if(ok)r[0]++;r[1]++;P.wr[cur[0]]=r;bump();queueSave();
+  $("cWord").className="word hz";$("cWord").textContent=cur[0];$("cPy").className="py";showPy=true;
+  if(!wst.gave)$("cMean").textContent=cur[2];else $("cMean").insertAdjacentHTML("afterbegin",`<div class="mean">${esc(cur[2])}</div>`);
+  infoBtn();for(const b of $("ch").children)b.disabled=true;
+  $("fb2").className="fb2 "+(ok?"ok":"bad");
+  $("fb2").textContent=wst.gave?"ดูวิธีเขียนแล้ว ลองเขียนใหม่รอบหน้านะ":ok?(wst.miss?`เขียนถูก · พลาด ${wst.miss} ขีด`:"เขียนถูกทุกขีด เยี่ยมมาก"):`เขียนเสร็จแล้ว แต่พลาด ${wst.miss} ขีด ลองอีกครั้งรอบหน้า`;
+  afterAnswer()}
+function writeBtn(b){if(answered||!writer||!wst)return;
+  if(b.dataset.w==="anim"){try{writer.cancelQuiz();writer.animateCharacter({onComplete:()=>{if(!answered&&writer)setTimeout(()=>{if(!answered&&writer)writer.quiz(quizOpts())},500)}})}catch(e){}}
+  else if(b.dataset.w==="outline"){P.wo=P.wo===false;queueSave();try{P.wo===false?writer.hideOutline():writer.showOutline()}catch(e){}b.textContent=(P.wo===false?"แสดง":"ซ่อน")+"เส้นจาง"}}
+function writeGiveUp(){if(!wst)return;wst.gave=true;const w=writer;
+  if(w){try{w.cancelQuiz();w.animateCharacter()}catch(e){}}wDone()}
 
 /* ---------- grammar ---------- */
 let GR=null,gView={v:"list"},gq=null;
@@ -514,7 +735,8 @@ async function loadFB(){
     changePw:async(cur,nw)=>{const us=auth.currentUser;await Au.reauthenticateWithCredential(us,Au.EmailAuthProvider.credential(us.email,cur));await Au.updatePassword(us,nw)},
     google:()=>{const g=new Au.GoogleAuthProvider();g.setCustomParameters({prompt:"select_account"});return Au.signInWithPopup(auth,g)},
     signOut:()=>Au.signOut(auth),
-    ref:uid=>{const d=F.doc(db,"progress",uid);return{get:async()=>{const x=await F.getDoc(d);return x.exists()?x.data():null},set:o=>F.setDoc(d,o)}}
+    ref:uid=>{const d=F.doc(db,"progress",uid);return{get:async()=>{const x=await F.getDoc(d);return x.exists()?x.data():null},set:o=>F.setDoc(d,o)}},
+    board:{list:async()=>(await F.getDocs(F.collection(db,"board"))).docs.map(x=>({id:x.id,...x.data()})),set:(uid,o)=>F.setDoc(F.doc(db,"board",uid),o),del:uid=>F.deleteDoc(F.doc(db,"board",uid))}
   }}
 function initAcc(){
   if(!FB_CONFIG&&!window.HSK_FB_MOCK)return false;
@@ -523,7 +745,7 @@ function initAcc(){
   return true}
 async function onUser(u){
   me=u||null;
-  if(!me){dbRef=null;$("bAcc").textContent="เข้าสู่ระบบ";$("bAcc").classList.remove("in");setSync("ยังไม่ได้เข้าสู่ระบบ · บันทึกไว้ในเครื่องนี้");if($("dAcc").open)accView();return}
+  if(!me){dbRef=null;if(curTab==="h")hubRender();$("bAcc").textContent="เข้าสู่ระบบ";$("bAcc").classList.remove("in");setSync("ยังไม่ได้เข้าสู่ระบบ · บันทึกไว้ในเครื่องนี้");if($("dAcc").open)accView();return}
   $("bAcc").textContent=me.email.split("@")[0];$("bAcc").classList.add("in");
   syncName="บัญชี "+me.email;setSync("กำลังโหลดความคืบหน้าจากบัญชี…");
   const ref=FB.ref(me.uid);
@@ -533,7 +755,7 @@ async function onUser(u){
        progress that belongs to another account is never mixed in */
     const local=(P.uid&&P.uid!==me.uid)?null:P;
     P=cloud?(local?merge(local,upgrade(cloud)):upgrade(cloud)):(local||{v:{},vs:2,lv:[1],g:{},t:0});
-    P.uid=me.uid;P.fix1=1;dbRef=ref;saveLocal();renderLv();recent=[];next();if(GR&&gView.v==="list")gList();
+    P.uid=me.uid;P.fix1=1;dbRef=ref;saveLocal();refreshAll();
     setSync("ซิงก์กับ"+syncName+" แล้ว");dirty=true;flush();
   }catch(e){dbRef=null;setSync("โหลดจากบัญชีไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน")}
   if($("dAcc").open)accView()}
@@ -573,22 +795,25 @@ async function accSubmit(m){const v=id=>($(id)?$(id).value:""),btn=$("aF").query
 async function accOut(){const b=$("aOut");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="แตะอีกครั้งเพื่อออกจากระบบ";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="ออกจากระบบ"}},4000);return}
   await flush();try{await FB.signOut()}catch(e){}
   /* the account keeps its progress; this device starts fresh so the next person doesn't inherit it */
-  P={v:{},vs:2,lv:P.lv||[1],g:{},t:0,fix1:1};saveLocal();renderLv();recent=[];next();if(GR&&gView.v==="list")gList();
+  P={v:{},vs:2,lv:P.lv||[1],g:{},t:0,fix1:1};saveLocal();refreshAll();
   $("dAcc").close();toast("ออกจากระบบแล้ว")}
 $("bAcc").onclick=()=>{aMode=me?"me":"in";accView();$("dAcc").showModal()};
 $("dAcc").addEventListener("click",e=>{const v=e.target.closest("[data-v]");if(v){accView(v.dataset.v);return}if(e.target===$("dAcc"))$("dAcc").close()});
 
 /* ---------- character origin sheet (ⓘ) ---------- */
-let CH=null,chLoad=null;
+let CH=null,EX=null,chLoad=null;
 const TY={P:"อักษรภาพ",I:"สัญลักษณ์",C:"รวมความหมาย",S:"ความหมาย + เสียง",L:"ยืมเสียง",X:"ที่มาเฉพาะ"};
-function loadChars(){if(!chLoad)chLoad=fetch("chars.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CH=d;return d}).catch(()=>{chLoad=null});return chLoad}
-function infoBtn(){const w=cur&&cur[0];const show=()=>{if(cur&&answered&&cur[0]===w&&CH&&[...w].some(c=>CH[c]))$("bInfo").classList.add("on")};
-  if(CH)show();else{const p=loadChars();if(p)p.then(show)}}
+function loadChars(){if(!chLoad){const j=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null);
+  chLoad=Promise.all([j("chars.json"),j("ex.json")]).then(([c,e])=>{CH=c;EX=e;if(!c&&!e)chLoad=null})}return chLoad}
+function infoBtn(){const w=cur&&cur[0];const show=()=>{if(cur&&answered&&cur[0]===w&&((CH&&[...w].some(c=>CH[c]))||(EX&&EX[w]))&&$("bInfo"))$("bInfo").classList.add("on")};
+  if(CH||EX)show();else{const p=loadChars();if(p)p.then(show)}}
 function partHtml(q){const[c,py,m0,r]=q;const m=r==="s"?m0.replace(/ให้เสียง,?\s*/,"").replace(/\(\s*\)/,"").trim():m0;return`<span class="pt"><span class="hz">${esc(c)}</span>${py?` (${esc(py)})`:""} <i>${esc(m)}</i>${r==="s"?"<em>ให้เสียง</em>":""}</span>`}
-function openInfo(){if(!cur||!CH)return;const w=cur[0],cs=[...w];
+function openInfo(){if(!cur||!(CH||EX))return;const w=cur[0],cs=[...w],CHD=CH||{};
   let h=`<div class="ih"><span class="hz">${esc(w)}</span><div><small>${esc(cur[1])}</small><b>${esc(cur[2])}</b></div><button class="x" id="iX" aria-label="ปิด">✕</button></div>`;
-  if(cs.length>1)h+=`<div class="sum">${cs.map(c=>`<span class="hz">${esc(c)}</span> (${esc(CH[c]?CH[c].m:"…")})`).join(" + ")} → ${esc(cur[2])}</div>`;
-  for(const c of new Set(cs)){const d=CH[c];
+  if(cs.length>1&&cs.some(c=>CHD[c]))h+=`<div class="sum">${cs.map(c=>`<span class="hz">${esc(c)}</span> (${esc(CHD[c]?CHD[c].m:"…")})`).join(" + ")} → ${esc(cur[2])}</div>`;
+  const ex=EX&&EX[w];
+  if(ex)h+=`<div class="exs"><span class="lab">ตัวอย่างประโยค</span>${ex.map(e=>`<div class="exi"><div class="hz z">${esc(e[0])}</div><button class="pyt" data-py="${esc(e[1])}">พินอิน</button><div class="th">${esc(e[2])}</div><button class="say" data-say="${esc(e[0])}" aria-label="ฟังประโยค">🔊</button></div>`).join("")}</div>`;
+  for(const c of new Set(cs)){const d=CHD[c];
     if(!d){h+=`<div class="cc"><div class="h"><span class="big hz">${esc(c)}</span><div class="nod">ยังไม่มีข้อมูลตัวนี้ จะเพิ่มพร้อม HSK 2–6</div></div></div>`;continue}
     h+=`<div class="cc"><div class="h"><span class="big hz">${esc(c)}</span><div><span class="p">${esc(d.p)}</span> · <span class="m">${esc(d.m)}</span><br>${d.t.split(",").map(t=>`<span class="ty">${TY[t]||t}</span>`).join(" ")}</div></div>`;
     if(d.c.length&&!(d.c.length===1&&d.c[0][0]===c))h+=`<div class="parts">${d.c.map(partHtml).join(`<span style="align-self:center">+</span>`)}</div>`;
@@ -597,12 +822,79 @@ function openInfo(){if(!cur||!CH)return;const w=cur[0],cs=[...w];
   h+=`<p class="src">ที่มาอ้างอิงจากพจนานุกรม 说文解字 ฐานข้อมูล Make Me a Hanzi และงานวิจัยอักษรโบราณ</p>`;
   $("iBody").innerHTML=h;$("iX").onclick=()=>$("dInfo").close();$("dInfo").showModal();$("dInfo").scrollTop=0}
 $("card").addEventListener("click",e=>{if(e.target.closest("#bInfo")){e.stopPropagation();openInfo()}},true);
-$("dInfo").addEventListener("click",e=>{if(e.target===$("dInfo"))$("dInfo").close()});
+$("dInfo").addEventListener("click",e=>{if(e.target===$("dInfo")){$("dInfo").close();return}const t=e.target.closest("button");if(!t)return;
+  if(t.classList.contains("pyt")){t.textContent=t.classList.toggle("on")?t.dataset.py:"พินอิน";return}if(t.dataset.say)speak(t.dataset.say,.85)});
+
+/* ---------- practice hub (third tab) ---------- */
+function hubRender(){
+  if(!W.length){$("hv").innerHTML=`<div class="empty">กำลังโหลด…</div>`;return}
+  const t=dayNo(),g=goal(),days=Array.from({length:14},(_,i)=>t-13+i),mx=Math.max(g,...days.map(dayCnt)),tc=dayCnt(t);
+  const due=dueList().length,tom=dueBetween(t+1,t+1),wk=dueBetween(t+1,t+7);
+  const inSrs=Object.values(P.v).filter(r=>r[0]>=MASTER).length,mis=mistakes();
+  const wn=Object.values(P.wr||{}).filter(r=>r[0]>0).length;
+  const voice=(()=>{try{return speechSynthesis.getVoices().length===0||!!zhVoice()}catch(e){return false}})();
+  let h=`<section class="hb"><div class="hh"><h2>เป้าหมายวันนี้</h2><span class="fire${streak()?" on":""} big">🔥 สตรีก ${streak()} วัน</span></div>
+    <div class="goalrow"><b>${tc}</b> / ${g} ข้อ${tc>=g?` <span class="okt">ครบแล้ว ✓</span>`:""}</div><span class="tbar lg"><i style="width:${Math.min(100,tc/g*100)}%"></i></span>
+    <div class="chart" aria-label="จำนวนข้อ 14 วันล่าสุด">${days.map(d=>{const c=dayCnt(d);return`<span title="${dk(d)} · ${c} ข้อ"><em><i class="${c>=g?"hit":c?"some":""}" style="height:${c?Math.max(6,c/mx*100):0}%"></i></em><small>${new Date(d*864e5).getUTCDate()}</small></span>`}).join("")}</div>
+    <div class="gchips">ตั้งเป้าต่อวัน ${[10,20,30,50,100].map(n=>`<button data-goal="${n}" aria-pressed="${n===g}">${n}</button>`).join("")}</div>
+    <p class="note">นับทุกข้อที่ตอบในทุกโหมด สตรีกคือจำนวนวันติดกันที่ทำครบเป้า</p></section>`;
+  h+=`<section class="hb"><div class="hh"><h2>ทบทวนตามรอบ</h2><span>${inSrs} คำที่จำได้แล้ว</span></div>
+    <div class="srs"><div><b>${due}</b><small>ถึงรอบวันนี้</small></div><div><b>${tom}</b><small>พรุ่งนี้</small></div><div><b>${wk}</b><small>7 วันข้างหน้า</small></div></div>
+    <button class="go" data-mode="review" ${due?"":"disabled"}>${due?`เริ่มทบทวน ${due} คำ`:"วันนี้ไม่มีคำถึงรอบ"}</button>
+    <p class="note">คำที่จำได้แล้วจะกลับมาให้ทบทวนหลัง 1, 3, 7, 14, 30, 60 และ 120 วัน ตอบถูกรอบจะยืดออกไป ตอบผิดคำนั้นจะกลับไปเป็นคำที่ต้องฝึกใหม่</p></section>`;
+  h+=`<section class="hb"><div class="hh"><h2>โหมดฝึก</h2><span>ใช้ระดับที่เลือกไว้: ${P.lv.map(n=>"HSK "+n).join(", ")}</span></div><div class="mgrid">
+    <button data-mode="rev"><span class="mic">🔁</span><b>กลับด้าน</b><small>ดูความหมายไทย แล้วเลือกคำจีน</small></button>
+    <button data-mode="listen"><span class="mic">🎧</span><b>ฟังแล้วเลือกคำ</b><small>ได้ยินอย่างเดียว ไม่โชว์ตัวอักษร</small></button>
+    <button data-mode="tone"><span class="mic">🎵</span><b>ฝึกวรรณยุกต์</b><small>ฟังคำเดี่ยว แล้วบอกว่าเสียง 1–4</small></button>
+    <button data-mode="write"><span class="mic">✍️</span><b>ฝึกเขียน</b><small>เขียนตามลำดับขีดด้วยนิ้ว${wn?` · เขียนถูกแล้ว ${wn} คำ`:""}</small></button></div>
+    ${voice?"":`<p class="note">ถ้าโหมดฟังไม่มีเสียง: เครื่องนี้อาจยังไม่มีเสียงอ่านภาษาจีน ลองเปิดด้วย Chrome หรือเพิ่มเสียงภาษาจีนในการตั้งค่าของเครื่อง</p>`}</section>`;
+  h+=`<section class="hb"><div class="hh"><h2>สมุดคำที่ผิดบ่อย</h2><span>${mis.length} คำ</span></div>
+    ${mis.length?`<div class="mlist">${mis.slice(0,15).map(x=>`<div class="mi"><span class="hz">${esc(x[0])}</span><span class="mt">${esc(x[2])}<button class="pyt" data-py="${esc(x[1])}">พินอิน</button></span><b>ผิด ${wrongN(x[0])} ครั้ง</b></div>`).join("")}</div>
+    ${mis.length>15?`<p class="note">และอีก ${mis.length-15} คำ</p>`:""}<button class="go" data-mode="mist">ฝึกชุดนี้ (${mis.length} คำ)</button>`
+    :`<p class="note">ยังไม่มีคำที่ตอบผิดค้างอยู่ คำที่ตอบผิดในทุกโหมดจะมารวมที่นี่ และหายไปเมื่อจำได้แล้ว</p>`}</section>`;
+  h+=`<section class="hb" id="lbSec">${boardHtml()}</section>`;
+  $("hv").innerHTML=h;if(me&&P.lb)boardLoad()}
+$("hv").onclick=e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.classList.contains("pyt")){t.textContent=t.classList.toggle("on")?t.dataset.py:"พินอิน";return}
+  if(t.dataset.goal){P.goal=+t.dataset.goal;queueSave();renderToday();hubRender();return}
+  if(t.dataset.mode){setMode(t.dataset.mode);return}
+  if(t.dataset.lb==="login"){$("bAcc").click();return}
+  if(t.dataset.lb==="join"){const n=($("lbName").value||"").trim().slice(0,20);if(!n){toast("ตั้งชื่อที่จะแสดงก่อน");return}P.nm=n;P.lb=true;queueSave();boardPush(true);hubRender();return}
+  if(t.dataset.lb==="rename"){const n=($("lbName").value||"").trim().slice(0,20);if(!n)return;P.nm=n;queueSave();boardPush(true);toast("เปลี่ยนชื่อแล้ว");setTimeout(boardLoad,600);return}
+  if(t.dataset.lb==="reload"){boardLoad();return}
+  if(t.dataset.lb==="leave"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="แตะอีกครั้งเพื่อออก";return}P.lb=false;queueSave();if(FB&&me)FB.board.del(me.uid).catch(()=>{});lastBoard="";hubRender();toast("ออกจากตารางอันดับแล้ว");return}};
+
+/* ---------- friends leaderboard (Firestore board/{uid}) ---------- */
+let lastBoard="";
+function boardStats(){const t=dayNo();let w=0;for(let d=t-6;d<=t;d++)w+=dayCnt(d);
+  return{n:(P.nm||"").slice(0,20),m:Object.values(P.v).filter(r=>r[0]>=MASTER).length,s:streak(),w,g:Object.keys(P.g||{}).filter(k=>P.g[k].p&&!k.startsWith("x")).length,at:Date.now()}}
+function boardPush(force){if(!FB||!me||!P.lb||!FB.board)return;const o=boardStats(),key=JSON.stringify({...o,at:0});if(!force&&key===lastBoard)return;lastBoard=key;FB.board.set(me.uid,o).catch(()=>{lastBoard=""})}
+function boardHtml(){
+  const head=`<div class="hh"><h2>ตารางอันดับเพื่อน</h2><span>จัดอันดับตามจำนวนคำที่จำได้</span></div>`;
+  if(!FB)return head+`<p class="note">${window.claude&&window.claude.use?"ใช้ได้ในเวอร์ชันหลักที่มีระบบบัญชี (genomesylph.github.io/wordgame/hsk)":"ต้องต่ออินเทอร์เน็ตเพื่อใช้ตารางอันดับ"}</p>`;
+  if(!me)return head+`<p class="note">เข้าสู่ระบบก่อน แล้วเข้าร่วมตารางอันดับกับเพื่อนได้</p><button class="go alt" data-lb="login">เข้าสู่ระบบ</button>`;
+  const nm=esc((P.nm||me.email.split("@")[0]).slice(0,20));
+  if(!P.lb)return head+`<p class="note">ตั้งชื่อที่จะแสดงให้เพื่อนเห็น ระบบจะแสดงเฉพาะชื่อนี้กับสถิติการเรียน ไม่แสดงอีเมล</p>
+    <input class="tin" id="lbName" maxlength="20" value="${nm}" aria-label="ชื่อที่แสดง"><button class="go" data-lb="join">เข้าร่วมตารางอันดับ</button>`;
+  return head+`<div id="board"><p class="note">กำลังโหลด…</p></div>
+    <details class="lbset"><summary>ตั้งค่าตารางอันดับ</summary><input class="tin" id="lbName" maxlength="20" value="${nm}" aria-label="ชื่อที่แสดง">
+    <div class="row"><button class="btn" data-lb="rename">เปลี่ยนชื่อ</button><button class="btn" data-lb="reload">รีเฟรช</button><button class="btn warn" data-lb="leave">ออกจากตารางอันดับ</button></div></details>`}
+function boardLoad(){if(!FB||!me||!FB.board)return;boardPush();
+  FB.board.list().then(rows=>{const el=$("board");if(!el)return;
+    rows=rows.filter(r=>r&&r.n).sort((a,b)=>(b.m||0)-(a.m||0)||(b.w||0)-(a.w||0));
+    if(!rows.length){el.innerHTML=`<p class="note">ยังไม่มีใครในตาราง ชวนเพื่อนมาสมัครแล้วเข้าร่วมได้เลย</p>`;return}
+    el.innerHTML=`<table class="brd"><thead><tr><th>#</th><th>ชื่อ</th><th>จำได้</th><th>🔥</th><th>7 วัน</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.id===me.uid?"me":""}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${(r.m||0).toLocaleString()}</td><td>${r.s||0}</td><td>${(r.w||0).toLocaleString()}</td></tr>`).join("")}</tbody></table>
+      <p class="note">"7 วัน" คือจำนวนข้อที่ตอบใน 7 วันล่าสุด</p>`})
+   .catch(e=>{const el=$("board");if(el)el.innerHTML=`<p class="note bad">${e&&e.code==="permission-denied"?"ยังเปิดตารางอันดับไม่ได้ ต้องเพิ่มกฎของ board ใน Firestore ก่อน":"โหลดตารางอันดับไม่สำเร็จ ลองรีเฟรช"}</p>`})}
 
 /* ---------- tabs ---------- */
-function tab(g){if(g)loadGrammar();$("tVoc").setAttribute("aria-selected",!g);$("tGra").setAttribute("aria-selected",g);
-  $("voc").style.display=g?"none":"";$("gra").style.display=g?"block":"none";$("dock").style.display=g?"none":"block"}
-$("tVoc").onclick=()=>{tab(false);try{localStorage.setItem('hsk-tab','v')}catch(e){}};$("tGra").onclick=()=>{tab(true);try{localStorage.setItem('hsk-tab','g')}catch(e){}};
+function tab(n){if(n===true)n="g";if(n===false)n="v";curTab=n;
+  if(n==="g")loadGrammar();if(n==="h")hubRender();if(n==="v")renderToday();
+  for(const [id,k] of [["tVoc","v"],["tGra","g"],["tHub","h"]])$(id).setAttribute("aria-selected",n===k);
+  $("voc").style.display=n==="v"?"":"none";$("gra").style.display=n==="g"?"block":"none";$("hub").style.display=n==="h"?"block":"none";$("dock").style.display=n==="v"?"block":"none";
+  try{localStorage.setItem('hsk-tab',n)}catch(e){}}
+function refreshAll(){renderLv();recent=[];next();renderToday();if(GR&&gView.v==="list")gList();if(curTab==="h")hubRender()}
+$("tVoc").onclick=()=>tab("v");$("tGra").onclick=()=>tab("g");$("tHub").onclick=()=>tab("h");
 
 /* ---------- settings ---------- */
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
@@ -613,9 +905,9 @@ $("bUnlock").onclick=()=>{P.ua=!P.ua;queueSave();$("bUnlock").textContent=P.ua?"
 $("bClose").onclick=()=>$("dSet").close();
 $("bCopy").onclick=()=>{const t=$("bkOut");(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast("คัดลอกรหัสแล้ว"),()=>{t.select();toast("เลือกข้อความแล้วคัดลอกเองได้เลย")})};
 $("bImp").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bkIn").value.trim()))));if(!o||!o.v)throw 0;
-  const u=P.uid;P=merge(P,o);if(u)P.uid=u;queueSave();renderLv();next();$("dSet").close();toast("กู้คืนความคืบหน้าแล้ว")}catch(e){toast("รหัสไม่ถูกต้อง")}};
+  const u=P.uid;P=merge(P,o);if(u)P.uid=u;queueSave();refreshAll();$("dSet").close();toast("กู้คืนความคืบหน้าแล้ว")}catch(e){toast("รหัสไม่ถูกต้อง")}};
 $("bReset").onclick=()=>{const b=$("bReset");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="กดอีกครั้งเพื่อยืนยัน";setTimeout(()=>{delete b.dataset.sure;b.textContent="ล้างความคืบหน้าคำศัพท์"},4000);return}
-  P.v={};queueSave();delete b.dataset.sure;b.textContent="ล้างความคืบหน้าคำศัพท์";$("dSet").close();recent=[];next();toast("ล้างความคืบหน้าแล้ว")};
+  P.v={};queueSave();delete b.dataset.sure;b.textContent="ล้างความคืบหน้าคำศัพท์";$("dSet").close();refreshAll();toast("ล้างความคืบหน้าแล้ว")};
 
 /* ---------- boot ---------- */
 P=loadLocal()||P;
@@ -627,11 +919,11 @@ if(location.hash.startsWith("#import=")){try{const o=JSON.parse(decodeURICompone
 if(window.claude&&window.claude.use){const mv=$("mv");mv.hidden=false;const go=()=>{mv.href=HOME+"#import="+encodeURIComponent(enc(P))};go();mv.addEventListener("pointerdown",go);mv.addEventListener("focus",go)}
 /* one-time fix asked by the user: these words were already answered right 5 times */
 if(!P.fix1){if(Object.keys(P.v).length&&!P.uid)for(const w of ["没有","得到"]){const r=P.v[w]||[0,0,0];P.v[w]=[MASTER,Math.max(r[1],MASTER),r[2]]}P.fix1=1;saveLocal()}
-renderLv();
-fetch("words.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{W=d;next();setTimeout(loadChars,1500)})
+renderLv();renderToday();
+fetch("words.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{W=d;next();if(curTab==="h")hubRender();setTimeout(loadChars,1500)})
  .catch(()=>{$("card").innerHTML=`<div class="empty"><b>โหลดคำศัพท์ไม่สำเร็จ</b>ลองรีเฟรชหน้าอีกครั้ง</div>`});
 initCloud();
-try{if(localStorage.getItem('hsk-tab')==='g')tab(true)}catch(e){}
+try{const t=localStorage.getItem('hsk-tab');if(t==='g'||t==='h')tab(t)}catch(e){}
 }
 </script>
 </body>
