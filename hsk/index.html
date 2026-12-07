@@ -814,7 +814,7 @@ function openInfo(){if(!cur||!(CH||EX))return;const w=cur[0],cs=[...w],CHD=CH||{
   const ex=EX&&EX[w];
   if(ex)h+=`<div class="exs"><span class="lab">ตัวอย่างประโยค</span>${ex.map(e=>`<div class="exi"><div class="hz z">${esc(e[0])}</div><button class="pyt" data-py="${esc(e[1])}">พินอิน</button><div class="th">${esc(e[2])}</div><button class="say" data-say="${esc(e[0])}" aria-label="ฟังประโยค">🔊</button></div>`).join("")}</div>`;
   for(const c of new Set(cs)){const d=CHD[c];
-    if(!d){h+=`<div class="cc"><div class="h"><span class="big hz">${esc(c)}</span><div class="nod">ยังไม่มีข้อมูลตัวนี้ จะเพิ่มพร้อม HSK 2–6</div></div></div>`;continue}
+    if(!d){h+=`<div class="cc"><div class="h"><span class="big hz">${esc(c)}</span><div class="nod">ยังไม่มีข้อมูลตัวนี้</div></div></div>`;continue}
     h+=`<div class="cc"><div class="h"><span class="big hz">${esc(c)}</span><div><span class="p">${esc(d.p)}</span> · <span class="m">${esc(d.m)}</span><br>${d.t.split(",").map(t=>`<span class="ty">${TY[t]||t}</span>`).join(" ")}</div></div>`;
     if(d.c.length&&!(d.c.length===1&&d.c[0][0]===c))h+=`<div class="parts">${d.c.map(partHtml).join(`<span style="align-self:center">+</span>`)}</div>`;
     h+=`<div class="fact"><span class="lab">ที่มาจริง${d.u?`<span class="unsure">· ยังไม่แน่ชัด นักวิชาการยังเห็นต่างกัน</span>`:""}</span>${esc(d.o)}</div>`;
