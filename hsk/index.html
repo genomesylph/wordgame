@@ -72,6 +72,9 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 16px 120px}
 .ch button.bad{border-color:var(--bad);background:var(--badSoft);color:var(--bad)}
 .ch button:disabled{cursor:default}
 .ch button.dim{opacity:.5}
+.stepL{margin:14px 2px -4px;font-size:13px;font-weight:600;color:var(--seal)}
+.ch.two{grid-template-columns:1fr 1fr}.ch.two button{text-align:center;font-size:18px;min-height:58px}
+.fb2{min-height:24px;margin-top:10px;text-align:center;font-weight:600;font-size:15px}.fb2.ok{color:var(--ok)}.fb2.bad{color:var(--bad)}
 .empty{padding:40px 10px;text-align:center;color:var(--mute)}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 .dock{position:fixed;left:0;right:0;bottom:0;background:light-dark(rgba(246,245,242,.94),rgba(18,18,18,.94));backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
@@ -92,7 +95,9 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 16px 120px}
     <div class="py hide" id="cPy">pinyin</div>
     <div class="mean" id="cMean"></div>
   </section>
+  <div class="stepL" id="stepL"></div>
   <div class="ch" id="ch"></div>
+  <div class="fb2" id="fb2" aria-live="polite"></div>
 </main>
 
 <style>
@@ -177,16 +182,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 {
 const $=id=>document.getElementById(id);
 const MASTER=5,RECENT=12;
-let W=[],P={v:{},lv:[1],g:{},t:0},cur=null,answered=false,showPy=false,recent=[];
+let W=[],P={v:{},vs:2,lv:[1],g:{},t:0},cur=null,answered=false,showPy=false,recent=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1800)}
 
 /* ---------- storage: browser always, Claude account when available ---------- */
 const LK="hsk-progress-v1";
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LK)||"null");if(s&&s.v)return s}catch(e){}return null}
+const VS=2; // vocab now asks pinyin + meaning: earlier word records start over
+function upgrade(o){if(o&&o.vs!==VS){o.v={};o.vs=VS}return o}
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LK)||"null");if(s&&s.v)return upgrade(s)}catch(e){}return null}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}}
 function merge(a,b){ // keep, per word, the record with more attempts
-  const nb=(b.t||0)>(a.t||0);const o={v:{...a.v},lv:nb?b.lv:a.lv,ua:nb?b.ua:a.ua,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
+  b=upgrade({...b});const nb=(b.t||0)>(a.t||0);const o={v:{...a.v},vs:VS,lv:nb?b.lv:a.lv,ua:nb?b.ua:a.ua,g:{...a.g},t:Math.max(a.t||0,b.t||0)};
   for(const k in b.v){const x=o.v[k],y=b.v[k];if(!x||(y[1]+y[2])>(x[1]+x[2]))o.v[k]=y}
   for(const k in (b.g||{})){const x=o.g[k]||{},y=b.g[k];o.g[k]={s:Math.max(x.s||0,y.s||0),p:!!(x.p||y.p)}}
   return o}
@@ -245,30 +252,64 @@ function distractors(w){
   const take=arr=>{let tries=0;while(out.length<3&&tries++<60){const x=arr[Math.floor(Math.random()*arr.length)];if(x&&!used.has(x[2])){used.add(x[2]);out.push(x[2])}}};
   take(same.length>20?same:near);take(W);return out}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ---- pinyin tone helpers for pinyin distractors ---- */
+const TM={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù","ü":"ǖǘǚǜ"};
+const MARKED=/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]/;
+function bare(c){const l=c.toLowerCase();for(const v in TM){if(TM[v].includes(l))return c===l?v:v.toUpperCase()}return c}
+function toneOf(syl){for(const c of syl){const l=c.toLowerCase();for(const v in TM){const k=TM[v].indexOf(l);if(k>=0)return k+1}}return 0}
+function setTone(syl,t){const b=[...syl].map(bare).join(""),low=b.toLowerCase();if(!t)return b;
+  let i=low.indexOf("a");if(i<0)i=low.indexOf("e");if(i<0&&low.includes("ou"))i=low.indexOf("o");
+  if(i<0)for(let j=low.length-1;j>=0;j--)if("iouü".includes(low[j])){i=j;break}
+  if(i<0)return b;const m=TM[low[i]][t-1];return b.slice(0,i)+(b[i]!==low[i]?m.toUpperCase():m)+b.slice(i+1)}
+function pinyinOpts(w){
+  const right=w[1],seen=new Set([right]),out=[],tk=right.split(" ");
+  const idx=tk.map((t,i)=>/[a-zü]/i.test(t)?i:-1).filter(i=>i>=0);
+  let tries=0;
+  while(out.length<2&&tries++<40&&idx.length){const t=[...tk],n=Math.min(idx.length,Math.random()<.35?2:1);
+    for(const i of shuffle([...idx]).slice(0,n)){const old=toneOf(t[i]);let nt;do{nt=1+Math.floor(Math.random()*4)}while(nt===old);t[i]=setTone(t[i],nt)}
+    const c=t.join(" ");if(!seen.has(c)){seen.add(c);out.push(c)}}
+  const same=W.filter(x=>x[0]!==w[0]&&x[1].split(" ").length===tk.length&&x[0].length===w[0].length);
+  tries=0;while(out.length<3&&tries++<60){const x=(same.length?same:W)[Math.floor(Math.random()*(same.length||W.length))];if(x&&!seen.has(x[1])){seen.add(x[1]);out.push(x[1])}}
+  return out}
+let step="py",pyOk=false;
+function setStep(st){step=st;$("stepL").textContent=st==="py"?"1/2 · เลือกคำอ่าน (พินอิน)":st==="mean"?"2/2 · เลือกความหมาย":"";
+  $("ch").className="ch"+(st==="py"?" two":"")}
 function next(){
-  if(!W.length)return;answered=false;showPy=false;cur=pickWord();stats();
-  $("bAns").textContent="เฉลย";$("bAns").classList.remove("main");$("bAns").disabled=false;$("bPy").disabled=false;$("bSpk").disabled=false;
-  if(!cur){$("card").innerHTML=`<div class="empty"><b>จำได้ครบทุกคำแล้ว</b>ในระดับที่เลือกไม่มีคำเหลือให้ทาย ลองเลือก HSK ระดับอื่นเพิ่ม</div>`;$("ch").innerHTML="";
+  if(!W.length)return;answered=false;showPy=false;pyOk=false;cur=pickWord();stats();
+  $("bAns").textContent="เฉลย";$("bAns").classList.remove("main");$("bAns").disabled=false;$("bPy").disabled=false;$("bSpk").disabled=true;
+  if(!cur){$("card").innerHTML=`<div class="empty"><b>จำได้ครบทุกคำแล้ว</b>ในระดับที่เลือกไม่มีคำเหลือให้ทาย ลองเลือก HSK ระดับอื่นเพิ่ม</div>`;$("ch").innerHTML="";setStep("");
     $("bAns").disabled=$("bPy").disabled=$("bSpk").disabled=true;return}
   if(!$("cWord"))$("card").innerHTML=`<span class="tag" id="cTag"></span><span class="dots" id="cDots"></span><div class="word hz" id="cWord"></div><div class="py hide" id="cPy"></div><div class="mean" id="cMean"></div>`;
   recent=[cur[0],...recent.filter(w=>w!==cur[0])].slice(0,RECENT);
   $("cTag").textContent="HSK "+cur[3];
   const s=rec(cur[0])[0];$("cDots").innerHTML=Array.from({length:MASTER},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
-  $("cWord").textContent=cur[0];$("cPy").textContent=cur[1];$("cPy").className="py hide";$("cMean").textContent="";
-  const opts=shuffle([cur[2],...distractors(cur)]);
-  $("ch").innerHTML=opts.map(o=>`<button data-m="${esc(o)}">${esc(o)}</button>`).join("")}
+  $("cWord").textContent=cur[0];$("cPy").textContent=cur[1];$("cPy").className="py hide";$("cMean").textContent="";$("fb2").textContent="";
+  setStep("py");
+  $("ch").innerHTML=shuffle([cur[1],...pinyinOpts(cur)]).map(o=>`<button data-m="${esc(o)}">${esc(o)}</button>`).join("")}
+function showMeanStep(){setStep("mean");$("bSpk").disabled=false;
+  $("ch").innerHTML=shuffle([cur[2],...distractors(cur)]).map(o=>`<button data-m="${esc(o)}">${esc(o)}</button>`).join("")}
+function pyDone(ok,picked){pyOk=ok;showPy=true;$("cPy").className="py";
+  for(const b of $("ch").children){b.disabled=true;if(b.dataset.m===cur[1])b.classList.add("ok");else if(b===picked)b.classList.add("bad");else b.classList.add("dim")}
+  $("fb2").className="fb2 "+(ok?"ok":"bad");$("fb2").textContent=ok?"คำอ่านถูกต้อง":"คำอ่านที่ถูกคือ "+cur[1];
+  setTimeout(()=>{if(cur&&step==="py"&&!answered)showMeanStep()},ok?550:1300)}
 function reveal(){showPy=true;$("cPy").className="py";$("cMean").textContent=cur[2]}
 function grade(ok){const r=[...rec(cur[0])];if(ok){r[0]++;r[1]++}else{r[0]=0;r[2]++}P.v[cur[0]]=r;queueSave();
   const s=r[0];$("cDots").innerHTML=Array.from({length:MASTER},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
   if(ok&&s>=MASTER)toast(`จำ ${cur[0]} ได้แล้ว จะไม่ถามคำนี้อีก`);stats()}
-function finish(ok,picked){answered=true;reveal();grade(ok);
-  for(const b of $("ch").children){b.disabled=true;if(b.dataset.m===cur[2])b.classList.add("ok");else if(b===picked)b.classList.add("bad");else b.classList.add("dim")}
-  $("bAns").textContent="ข้อต่อไป";$("bAns").classList.add("main")}
-$("ch").onclick=e=>{const b=e.target.closest("button");if(!b||answered||!cur)return;finish(b.dataset.m===cur[2],b)};
-$("bAns").onclick=()=>{if(!cur)return;if(answered){next();return}finish(false,null)};
-$("bPy").onclick=()=>{if(!cur)return;showPy=!showPy;$("cPy").className=showPy?"py":"py hide"};
+function finish(meanOk,picked){answered=true;reveal();const ok=pyOk&&meanOk;grade(ok);$("bSpk").disabled=false;
+  if(step==="mean")for(const b of $("ch").children){b.disabled=true;if(b.dataset.m===cur[2])b.classList.add("ok");else if(b===picked)b.classList.add("bad");else b.classList.add("dim")}
+  else{for(const b of $("ch").children){b.disabled=true;if(b.dataset.m===cur[1])b.classList.add("ok");else b.classList.add("dim")}}
+  $("fb2").className="fb2 "+(ok?"ok":"bad");
+  $("fb2").textContent=ok?"ถูกทั้งคำอ่านและความหมาย":`คำอ่าน${pyOk?"ถูก":"ผิด"} · ความหมาย${meanOk?"ถูก":"ผิด"} — นับว่ายังไม่ผ่านคำนี้`;
+  setStep("");$("bAns").textContent="ข้อต่อไป";$("bAns").classList.add("main")}
+$("ch").onclick=e=>{const b=e.target.closest("button");if(!b||answered||!cur||b.disabled)return;
+  if(step==="py")pyDone(b.dataset.m===cur[1],b);else if(step==="mean")finish(b.dataset.m===cur[2],b)};
+$("bAns").onclick=()=>{if(!cur)return;if(answered){next();return}if(step==="py")pyOk=false;finish(false,null)};
+$("bPy").onclick=()=>{if(!cur)return;
+  if(step==="py"&&!answered){pyDone(false,null);return}
+  showPy=!showPy;$("cPy").className=showPy?"py":"py hide"};
 $("card").onclick=e=>{if(e.target.closest("#cWord,#cPy"))$("bPy").click()};
-$("bSpk").onclick=()=>{if(!cur)return;try{const u=new SpeechSynthesisUtterance(cur[0]);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("เบราว์เซอร์นี้อ่านออกเสียงไม่ได้")}};
+$("bSpk").onclick=()=>{if(!cur||(step==="py"&&!answered))return;try{const u=new SpeechSynthesisUtterance(cur[0]);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("เบราว์เซอร์นี้อ่านออกเสียงไม่ได้")}};
 addEventListener("keydown",e=>{if($("dSet").open||$("voc").style.display==="none")return;
   if(/^[1-4]$/.test(e.key)&&!answered){const b=$("ch").children[+e.key-1];if(b)b.click()}
   else if(e.key==="Enter"||e.key===" "){e.preventDefault();$("bAns").click()}else if(e.key==="p")$("bPy").click()});
