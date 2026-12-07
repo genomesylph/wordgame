@@ -687,7 +687,7 @@ function unlocked(item){ // lesson object or {exam:lv}
 function zh(s){return `<span class="hz">${esc(s)}</span>`}
 function gList(){
   const done=GR.filter(x=>gp(x.id).p).length;
-  let h=`<div class="gsum"><span>已通过 ${done} / ${GR.length} 关</span><span>每关需答对 2 中 3 题</span></div>`;
+  let h=`<div class="gsum"><span>已通过 ${done} / ${GR.length} 关</span><span>每关 3 题答对 2 题即通过</span></div>`;
   for(let lv=1;lv<=6;lv++){const L=lvLessons(lv),d=L.filter(x=>gp(x.id).p).length;
     h+=`<div class="lvh"><h2>${lv}级</h2><span>${d}/${L.length} 关${examPassed(lv)?" · 测验已通过":""}</span></div><div class="path">`;
     L.forEach((x,i)=>{const u=unlocked(x),p=gp(x.id).p,cls=p?"done":u?"open":"lock";
