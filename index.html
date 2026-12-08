@@ -25,7 +25,9 @@ header{padding:18px max(4vw,14px) 10px;display:flex;flex-wrap:wrap;gap:10px;alig
 h1{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.05;font-weight:600;color:var(--ink)}
 h1::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--lav);margin-right:.8em;vertical-align:.08em;box-shadow:.38em 0 0 var(--pink)}
 h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:6px}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .hb{display:flex;gap:6px;flex-wrap:wrap}
+.seg.lang button{padding:4px 12px;min-height:36px;font-size:14px}
 .hb button{background:none;border:0;border-radius:999px;padding:8px 14px;min-height:44px;color:var(--mute)}
 .hb button:hover{background:var(--key);color:var(--ink)}
 .hb button.main{background:var(--lavSoft);color:var(--lavInk);font-weight:500}
@@ -89,6 +91,7 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
 .out b{color:var(--lavInk)}
 .out input{font-size:13px;margin:6px 0}
 .small{font-size:13px;color:var(--mute)}
+@media(max-width:380px){#bMenu span{display:none}#bMenu{padding:8px 14px}}
 h1 a{color:inherit;text-decoration:none}
 /* dark: same pastel accents, dark ground */
 :root[data-ui=dark]{color-scheme:dark;--bg:#191823;--ink:#ece9f6;--mute:#9d99b2;--lavSoft:#2e2a45;--lavInk:#d4caff;
@@ -107,7 +110,9 @@ h1 a{color:inherit;text-decoration:none}
 :root[data-ui=dark] dialog::backdrop{background:rgba(0,0,0,.5)}
 :root[data-ui=dark] h1 small{color:var(--mute)}
 @media(max-width:600px){.k{height:48px;font-size:15px}.k.w{font-size:12px}
- header{position:relative;flex-wrap:nowrap;padding:10px 12px 4px}
+ header{position:relative;flex-wrap:nowrap;padding:10px 12px 4px;gap:8px}
+ .hr{margin-left:auto;flex-wrap:nowrap}
+ .seg.lang button{padding:4px 9px;min-height:36px;font-size:13px}
  h1{font-size:22px}h1 small{display:none}
  #bMenu{display:inline-flex;align-items:center;gap:8px;order:2;border:0;border-radius:999px;background:var(--key);padding:8px 16px;min-height:44px;font-weight:500}
  #bMenu::before{content:"";width:16px;height:2px;background:currentColor;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor}
@@ -127,87 +132,90 @@ h1 a{color:inherit;text-decoration:none}
 </head>
 <body>
 <header>
-  <button id="bMenu" aria-expanded="false" aria-controls="hbMenu">เมนู</button>
-  <h1><a href="#" id="homeT" title="กลับหน้าแรก">ทายศัพท์</a><small>เดาคำภาษาอังกฤษ 1 · 2 · 4 · 8 กระดานพร้อมกัน</small></h1>
+  <button id="bMenu" aria-expanded="false" aria-controls="hbMenu" data-i18n-aria="menu"><span data-i18n="menu">เมนู</span></button>
+  <h1><a href="#" id="homeT" data-i18n-title="homeT" data-i18n="title">ทายศัพท์</a><small data-i18n="tagline">เดาคำภาษาอังกฤษ 1 · 2 · 4 · 8 กระดานพร้อมกัน</small></h1>
+  <div class="hr">
   <div class="hb" id="hbMenu">
-    <button id="bHome">หน้าแรก</button>
+    <button id="bHome" data-i18n="home">หน้าแรก</button>
     <button id="bTheme" aria-pressed="false">ธีมมืด</button>
-    <button id="bCode">ใส่รหัสปริศนา</button>
-    <button id="bHelp">วิธีเล่น</button>
-    <button id="bMake" class="main">สร้างปริศนาให้เพื่อน</button>
+    <button id="bCode" data-i18n="code">ใส่รหัสปริศนา</button>
+    <button id="bHelp" data-i18n="help">วิธีเล่น</button>
+    <button id="bMake" class="main" data-i18n="make">สร้างปริศนาให้เพื่อน</button>
+  </div>
+  <div class="seg lang" id="segLang" role="group" aria-label="ภาษา / Language"><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">EN</button></div>
   </div>
 </header>
 <div class="bar">
-  <div class="seg" id="segKind"><button data-k="daily">ประจำวัน</button><button data-k="random">ฝึกเล่น<span class="xs"> (สุ่ม)</span></button></div>
+  <div class="seg" id="segKind"><button data-k="daily" data-i18n="daily">ประจำวัน</button><button data-k="random" data-i18n="random">ฝึกเล่น<span class="xs"> (สุ่ม)</span></button></div>
   <div class="seg" id="segN"><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="8">8</button></div>
 </div>
-<div class="sub"><div class="info" id="info"></div><button class="btn alt" id="bSend">ส่ง<span class="xs">โจทย์นี้</span>ให้เพื่อน</button></div>
+<div class="sub"><div class="info" id="info"></div><button class="btn alt" id="bSend" data-i18n="send">ส่ง<span class="xs">โจทย์นี้</span>ให้เพื่อน</button></div>
 <div id="banner"></div>
 <main id="wrap"><div id="boards"></div><div id="resBox"></div></main>
 <div id="kb"></div>
 <div id="toast" role="status"></div>
 
 <dialog id="dMake"><form class="dl" id="fMake">
-  <h2>สร้างปริศนาให้เพื่อน</h2>
-  <p>พิมพ์คำที่อยากให้เพื่อนทาย ทุกคำต้องยาวเท่ากัน (3–8 ตัวอักษร A–Z) แล้วส่งลิงก์หรือรหัสให้เพื่อน คำตอบถูกเข้ารหัสไว้ เพื่อนจะไม่เห็นจากลิงก์</p>
-  <label for="mN">จำนวนกระดาน</label>
-  <select id="mN"><option value="1">1 กระดาน (6 ครั้ง)</option><option value="2">2 กระดาน (7 ครั้ง)</option><option value="4">4 กระดาน (9 ครั้ง)</option><option value="8">8 กระดาน (13 ครั้ง)</option></select>
-  <label>คำตอบ</label>
+  <h2 data-i18n="make">สร้างปริศนาให้เพื่อน</h2>
+  <p data-i18n="mkP">พิมพ์คำที่อยากให้เพื่อนทาย ทุกคำต้องยาวเท่ากัน (3–8 ตัวอักษร A–Z) แล้วส่งลิงก์หรือรหัสให้เพื่อน คำตอบถูกเข้ารหัสไว้ เพื่อนจะไม่เห็นจากลิงก์</p>
+  <label for="mN" data-i18n="mkN">จำนวนกระดาน</label>
+  <select id="mN"><option value="1" data-i18n="opt1">1 กระดาน (6 ครั้ง)</option><option value="2" data-i18n="opt2">2 กระดาน (7 ครั้ง)</option><option value="4" data-i18n="opt4">4 กระดาน (9 ครั้ง)</option><option value="8" data-i18n="opt8">8 กระดาน (13 ครั้ง)</option></select>
+  <label data-i18n="answers">คำตอบ</label>
   <div class="wi" id="mWords"></div>
-  <label for="mBy">ชื่อผู้สร้าง (ไม่บังคับ)</label>
-  <input id="mBy" maxlength="24" placeholder="เช่น ครูเอ">
-  <label for="mHint">คำใบ้หรือข้อความถึงผู้เล่น (ไม่บังคับ)</label>
-  <input id="mHint" maxlength="80" placeholder="เช่น หมวดผลไม้">
+  <label for="mBy" data-i18n="mkBy">ชื่อผู้สร้าง (ไม่บังคับ)</label>
+  <input id="mBy" maxlength="24" placeholder="เช่น ครูเอ" data-i18n-ph="mkByPh">
+  <label for="mHint" data-i18n="mkHint">คำใบ้หรือข้อความถึงผู้เล่น (ไม่บังคับ)</label>
+  <input id="mHint" maxlength="80" placeholder="เช่น หมวดผลไม้" data-i18n-ph="mkHintPh">
   <div class="err" id="mErr"></div>
-  <div class="btns"><button class="btn" value="go">สร้างลิงก์</button><button class="btn alt" type="button" data-close>ปิด</button></div>
+  <div class="btns"><button class="btn" value="go" data-i18n="mkGo">สร้างลิงก์</button><button class="btn alt" type="button" data-close data-i18n="close">ปิด</button></div>
   <div class="out" id="mOut" hidden>
-    <b>พร้อมแชร์แล้ว</b>
-    <label for="oLink">ลิงก์</label><input id="oLink" readonly>
-    <label for="oCode">รหัส (ให้เพื่อนกด "ใส่รหัสปริศนา")</label><input id="oCode" readonly>
-    <div class="btns"><button class="btn" type="button" id="cLink">คัดลอกลิงก์</button><button class="btn alt" type="button" id="cCode">คัดลอกรหัส</button></div>
-    <p class="small" style="margin:10px 0 0">ถ้าเปิดหน้านี้บน claude.ai ตอนนี้ที่อยู่ของหน้าถูกตั้งเป็นปริศนานี้แล้ว ใช้ปุ่ม Share แล้ว Copy link ได้เลย หรือส่งรหัสให้เพื่อนแทน</p>
+    <b data-i18n="ready">พร้อมแชร์แล้ว</b>
+    <label for="oLink" data-i18n="link">ลิงก์</label><input id="oLink" readonly>
+    <label for="oCode" data-i18n="codeFor">รหัส (ให้เพื่อนกด "ใส่รหัสปริศนา")</label><input id="oCode" readonly>
+    <div class="btns"><button class="btn" type="button" id="cLink" data-i18n="copyLink">คัดลอกลิงก์</button><button class="btn alt" type="button" id="cCode" data-i18n="copyCode">คัดลอกรหัส</button></div>
+    <p class="small" style="margin:10px 0 0" data-i18n="mkNote">ถ้าเปิดหน้านี้บน claude.ai ตอนนี้ที่อยู่ของหน้าถูกตั้งเป็นปริศนานี้แล้ว ใช้ปุ่ม Share แล้ว Copy link ได้เลย หรือส่งรหัสให้เพื่อนแทน</p>
   </div>
 </form></dialog>
 
 <dialog id="dShare"><div class="dl">
-  <h2>แชร์เป็นรูปภาพ</h2>
-  <img id="shImg" alt="รูปผลการเล่น แสดงคำที่ทายและสีของแต่ละช่อง" style="display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0 10px;background:#f6f3fb;-webkit-touch-callout:default;user-select:auto">
-  <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="shAns" checked style="width:20px;min-height:20px;accent-color:#b8a9ec">แสดงคำตอบในรูป (เอาออกถ้าไม่อยากสปอยล์เพื่อน)</label>
+  <h2 data-i18n="shH">แชร์เป็นรูปภาพ</h2>
+  <img id="shImg" alt="รูปผลการเล่น แสดงคำที่ทายและสีของแต่ละช่อง" data-i18n-alt="shAlt" style="display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0 10px;background:#f6f3fb;-webkit-touch-callout:default;user-select:auto">
+  <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="shAns" checked style="width:20px;min-height:20px;accent-color:#b8a9ec"><span data-i18n="shAns">แสดงคำตอบในรูป (เอาออกถ้าไม่อยากสปอยล์เพื่อน)</span></label>
   <div class="out" id="iab" hidden style="margin:0 0 12px">
-    <b>แอปนี้ไม่ให้บันทึกรูป</b>
+    <b data-i18n="iabB">แอปนี้ไม่ให้บันทึกรูป</b>
     <p class="small" style="margin:4px 0 8px" id="iabHow"></p>
-    <div class="btns"><a class="btn" id="iabOpen" style="text-decoration:none;display:inline-flex;align-items:center" hidden>เปิดใน Chrome</a><button class="btn alt" type="button" id="iabCopy">คัดลอกลิงก์ผลการเล่น</button></div>
-    <input id="iabLink" readonly aria-label="ลิงก์ผลการเล่น" style="font-size:13px;margin-top:8px">
-    <p class="small" style="margin:6px 0 0">หรือแคปหน้าจอรูปด้านบนก็ได้</p>
+    <div class="btns"><a class="btn" id="iabOpen" style="text-decoration:none;display:inline-flex;align-items:center" hidden data-i18n="iabOpen">เปิดใน Chrome</a><button class="btn alt" type="button" id="iabCopy" data-i18n="iabCopy">คัดลอกลิงก์ผลการเล่น</button></div>
+    <input id="iabLink" readonly aria-label="ลิงก์ผลการเล่น" data-i18n-aria="iabLink" style="font-size:13px;margin-top:8px">
+    <p class="small" style="margin:6px 0 0" data-i18n="iabCap">หรือแคปหน้าจอรูปด้านบนก็ได้</p>
   </div>
-  <div class="btns"><button class="btn" id="shNative" hidden>แชร์</button><button class="btn" id="shSave">บันทึกรูป</button><button class="btn alt" id="shCopy">คัดลอกรูป</button><button class="btn alt" data-close>ปิด</button></div>
-  <p class="small" style="margin:10px 0 0;text-align:center">ถ้าปุ่มใช้ไม่ได้ คลิกขวาหรือกดค้างที่รูปเพื่อบันทึกได้เหมือนกัน</p>
+  <div class="btns"><button class="btn" id="shNative" hidden data-i18n="share">แชร์</button><button class="btn" id="shSave" data-i18n="save">บันทึกรูป</button><button class="btn alt" id="shCopy" data-i18n="copyImg">คัดลอกรูป</button><button class="btn alt" data-close data-i18n="close">ปิด</button></div>
+  <p class="small" style="margin:10px 0 0;text-align:center" data-i18n="shNote">ถ้าปุ่มใช้ไม่ได้ คลิกขวาหรือกดค้างที่รูปเพื่อบันทึกได้เหมือนกัน</p>
 </div></dialog>
 
 <dialog id="dSend"><div class="dl">
-  <h2>ส่งโจทย์นี้ให้เพื่อน</h2>
-  <p>เพื่อนจะได้คำชุดเดียวกับที่คุณกำลังเล่น จำนวนกระดานเท่ากัน คำตอบถูกซ่อนไว้ในลิงก์ เพื่อนจะไม่เห็นคำตอบ</p>
-  <div id="sByWrap"><label for="sBy">ชื่อของคุณ (ไม่บังคับ)</label><input id="sBy" maxlength="24" placeholder="เพื่อนจะเห็นว่าใครส่งมา"></div>
-  <label for="sLink">ลิงก์</label><input id="sLink" readonly>
-  <label for="sCode">รหัส</label><input id="sCode" readonly>
-  <div class="btns" style="margin-top:12px"><button class="btn" id="sCopyL">คัดลอกลิงก์</button><button class="btn alt" id="sCopyC">คัดลอกรหัส</button><button class="btn alt" data-close>ปิด</button></div>
+  <h2 data-i18n="sdH">ส่งโจทย์นี้ให้เพื่อน</h2>
+  <p data-i18n="sdP">เพื่อนจะได้คำชุดเดียวกับที่คุณกำลังเล่น จำนวนกระดานเท่ากัน คำตอบถูกซ่อนไว้ในลิงก์ เพื่อนจะไม่เห็นคำตอบ</p>
+  <div id="sByWrap"><label for="sBy" data-i18n="sdBy">ชื่อของคุณ (ไม่บังคับ)</label><input id="sBy" maxlength="24" placeholder="เพื่อนจะเห็นว่าใครส่งมา" data-i18n-ph="sdByPh"></div>
+  <label for="sLink" data-i18n="link">ลิงก์</label><input id="sLink" readonly>
+  <label for="sCode" data-i18n="lblCode">รหัส</label><input id="sCode" readonly>
+  <div class="btns" style="margin-top:12px"><button class="btn" id="sCopyL" data-i18n="copyLink">คัดลอกลิงก์</button><button class="btn alt" id="sCopyC" data-i18n="copyCode">คัดลอกรหัส</button><button class="btn alt" data-close data-i18n="close">ปิด</button></div>
 </div></dialog>
 
 <dialog id="dCode"><form class="dl" id="fCode">
-  <h2>ใส่รหัสปริศนา</h2>
-  <p>วางรหัสหรือลิงก์ที่เพื่อนส่งมา</p>
+  <h2 data-i18n="code">ใส่รหัสปริศนา</h2>
+  <p data-i18n="cdP">วางรหัสหรือลิงก์ที่เพื่อนส่งมา</p>
   <input id="cIn" placeholder="p1a2b3..." autocomplete="off">
   <div class="err" id="cErr"></div>
-  <div class="btns"><button class="btn" value="go">เริ่มเล่น</button><button class="btn alt" type="button" data-close>ปิด</button></div>
+  <div class="btns"><button class="btn" value="go" data-i18n="start">เริ่มเล่น</button><button class="btn alt" type="button" data-close data-i18n="close">ปิด</button></div>
 </form></dialog>
 
 <dialog id="dHelp"><div class="dl">
-  <h2>วิธีเล่น</h2>
-  <p style="color:inherit;font-size:16px">พิมพ์คำแล้วกด "ส่ง" คำที่พิมพ์จะถูกใช้กับทุกกระดานพร้อมกัน ต้องทายทุกกระดานให้ถูกภายในจำนวนครั้งที่กำหนด</p>
-  <p style="color:inherit;font-size:16px"><b style="background:var(--ok);color:var(--okInk);padding:0 8px;border-radius:6px">เขียวมิ้นต์</b> = ตัวอักษรถูกและอยู่ตำแหน่งถูก<br><b style="background:var(--near);color:var(--nearInk);padding:0 8px;border-radius:6px">ส้มพีช</b> = มีตัวอักษรนี้ แต่อยู่ผิดตำแหน่ง<br><b style="background:var(--no);color:var(--noInk);padding:0 8px;border-radius:6px">เทา</b> = ไม่มีตัวอักษรนี้ในคำ</p>
-  <p style="color:inherit;font-size:16px">แป้นพิมพ์จะแบ่งสีเป็นช่องเล็ก ๆ ตามตำแหน่งกระดาน ช่องซ้ายบนคือกระดานแรก โหมดประจำวันทุกคนได้คำเดียวกันในวันเดียวกัน</p>
-  <p style="color:inherit;font-size:16px">คำที่ทายต้องเป็นคำภาษาอังกฤษที่มีอยู่จริง (พจนานุกรมกว่า 115,000 คำ) ส่วนคำตอบเลือกจากคำที่ใช้บ่อย</p>
-  <div class="btns"><button class="btn" data-close>เข้าใจแล้ว</button></div>
+  <h2 data-i18n="help">วิธีเล่น</h2>
+  <p style="color:inherit;font-size:16px" data-i18n="hlp1">พิมพ์คำแล้วกด "ส่ง" คำที่พิมพ์จะถูกใช้กับทุกกระดานพร้อมกัน ต้องทายทุกกระดานให้ถูกภายในจำนวนครั้งที่กำหนด</p>
+  <p style="color:inherit;font-size:16px" data-i18n="hlp2"><b style="background:var(--ok);color:var(--okInk);padding:0 8px;border-radius:6px">เขียวมิ้นต์</b> = ตัวอักษรถูกและอยู่ตำแหน่งถูก<br><b style="background:var(--near);color:var(--nearInk);padding:0 8px;border-radius:6px">ส้มพีช</b> = มีตัวอักษรนี้ แต่อยู่ผิดตำแหน่ง<br><b style="background:var(--no);color:var(--noInk);padding:0 8px;border-radius:6px">เทา</b> = ไม่มีตัวอักษรนี้ในคำ</p>
+  <p style="color:inherit;font-size:16px" data-i18n="hlp3">แป้นพิมพ์จะแบ่งสีเป็นช่องเล็ก ๆ ตามตำแหน่งกระดาน ช่องซ้ายบนคือกระดานแรก โหมดประจำวันทุกคนได้คำเดียวกันในวันเดียวกัน</p>
+  <p style="color:inherit;font-size:16px" data-i18n="hlp4">คำที่ทายต้องเป็นคำภาษาอังกฤษที่มีอยู่จริง (พจนานุกรมกว่า 115,000 คำ) ส่วนคำตอบเลือกจากคำที่ใช้บ่อย</p>
+  <div class="btns"><button class="btn" data-close data-i18n="gotIt">เข้าใจแล้ว</button></div>
 </div></dialog>
 
 <script>
@@ -217,6 +225,90 @@ const MAXG={1:6,2:7,4:9,8:13};
 const KEY=[83,105,108,107,45,87,111,114,100];
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ---- language (ไทย / English) ---- */
+const L={th:{
+docTitle:"ทายศัพท์ หลายกระดาน",menu:"เมนู",homeT:"กลับหน้าแรก",title:"ทายศัพท์",tagline:"เดาคำภาษาอังกฤษ 1 · 2 · 4 · 8 กระดานพร้อมกัน",
+home:"หน้าแรก",dark:"ธีมมืด",light:"ธีมสว่าง",code:"ใส่รหัสปริศนา",help:"วิธีเล่น",make:"สร้างปริศนาให้เพื่อน",
+daily:"ประจำวัน",random:'ฝึกเล่น<span class="xs"> (สุ่ม)</span>',send:'ส่ง<span class="xs">โจทย์นี้</span>ให้เพื่อน',
+mkP:"พิมพ์คำที่อยากให้เพื่อนทาย ทุกคำต้องยาวเท่ากัน (3–8 ตัวอักษร A–Z) แล้วส่งลิงก์หรือรหัสให้เพื่อน คำตอบถูกเข้ารหัสไว้ เพื่อนจะไม่เห็นจากลิงก์",
+mkN:"จำนวนกระดาน",opt1:"1 กระดาน (6 ครั้ง)",opt2:"2 กระดาน (7 ครั้ง)",opt4:"4 กระดาน (9 ครั้ง)",opt8:"8 กระดาน (13 ครั้ง)",answers:"คำตอบ",
+mkBy:"ชื่อผู้สร้าง (ไม่บังคับ)",mkByPh:"เช่น ครูเอ",mkHint:"คำใบ้หรือข้อความถึงผู้เล่น (ไม่บังคับ)",mkHintPh:"เช่น หมวดผลไม้",mkGo:"สร้างลิงก์",close:"ปิด",
+ready:"พร้อมแชร์แล้ว",link:"ลิงก์",codeFor:'รหัส (ให้เพื่อนกด "ใส่รหัสปริศนา")',lblCode:"รหัส",copyLink:"คัดลอกลิงก์",copyCode:"คัดลอกรหัส",
+mkNote:"ถ้าเปิดหน้านี้บน claude.ai ตอนนี้ที่อยู่ของหน้าถูกตั้งเป็นปริศนานี้แล้ว ใช้ปุ่ม Share แล้ว Copy link ได้เลย หรือส่งรหัสให้เพื่อนแทน",
+shH:"แชร์เป็นรูปภาพ",shAlt:"รูปผลการเล่น แสดงคำที่ทายและสีของแต่ละช่อง",shAns:"แสดงคำตอบในรูป (เอาออกถ้าไม่อยากสปอยล์เพื่อน)",
+iabB:"แอปนี้ไม่ให้บันทึกรูป",iabOpen:"เปิดใน Chrome",iabCopy:"คัดลอกลิงก์ผลการเล่น",iabLink:"ลิงก์ผลการเล่น",iabCap:"หรือแคปหน้าจอรูปด้านบนก็ได้",
+share:"แชร์",save:"บันทึกรูป",copyImg:"คัดลอกรูป",shNote:"ถ้าปุ่มใช้ไม่ได้ คลิกขวาหรือกดค้างที่รูปเพื่อบันทึกได้เหมือนกัน",
+sdH:"ส่งโจทย์นี้ให้เพื่อน",sdP:"เพื่อนจะได้คำชุดเดียวกับที่คุณกำลังเล่น จำนวนกระดานเท่ากัน คำตอบถูกซ่อนไว้ในลิงก์ เพื่อนจะไม่เห็นคำตอบ",
+sdBy:"ชื่อของคุณ (ไม่บังคับ)",sdByPh:"เพื่อนจะเห็นว่าใครส่งมา",cdP:"วางรหัสหรือลิงก์ที่เพื่อนส่งมา",start:"เริ่มเล่น",
+hlp1:'พิมพ์คำแล้วกด "ส่ง" คำที่พิมพ์จะถูกใช้กับทุกกระดานพร้อมกัน ต้องทายทุกกระดานให้ถูกภายในจำนวนครั้งที่กำหนด',
+hlp2:'<b style="background:var(--ok);color:var(--okInk);padding:0 8px;border-radius:6px">เขียวมิ้นต์</b> = ตัวอักษรถูกและอยู่ตำแหน่งถูก<br><b style="background:var(--near);color:var(--nearInk);padding:0 8px;border-radius:6px">ส้มพีช</b> = มีตัวอักษรนี้ แต่อยู่ผิดตำแหน่ง<br><b style="background:var(--no);color:var(--noInk);padding:0 8px;border-radius:6px">เทา</b> = ไม่มีตัวอักษรนี้ในคำ',
+hlp3:"แป้นพิมพ์จะแบ่งสีเป็นช่องเล็ก ๆ ตามตำแหน่งกระดาน ช่องซ้ายบนคือกระดานแรก โหมดประจำวันทุกคนได้คำเดียวกันในวันเดียวกัน",
+hlp4:"คำที่ทายต้องเป็นคำภาษาอังกฤษที่มีอยู่จริง (พจนานุกรมกว่า 115,000 คำ) ส่วนคำตอบเลือกจากคำที่ใช้บ่อย",gotIt:"เข้าใจแล้ว",
+board:n=>"กระดาน "+n,guessed:(a,b)=>`ทายแล้ว ${a}/${b} ครั้ง`,len:n=>`คำยาว ${n} ตัว`,
+bnSame:n=>`โจทย์เดียวกับที่${n?" "+n+" ":"เพื่อน"}เล่น ลองมาแข่งกัน`,bnFrom:n=>`ปริศนาจาก ${n}`,bnFriend:"ปริศนาจากเพื่อน",hint:"คำใบ้: ",
+kEnter:"ส่ง",kDel:"ลบ",win:"เยี่ยมมาก ทายถูกครบ",lose:"หมดสิทธิ์ทายแล้ว",used:(a,b)=>`ใช้ไป ${a} จาก ${b} ครั้ง`,got:(a,b)=>`ทายถูก ${a} จาก ${b} กระดาน`,
+rImg:"แชร์เป็นรูปภาพ",rShare:"คัดลอกผลเป็นข้อความ",rNew:"เล่นแบบสุ่มอีกรอบ",
+shareHead:(n,s)=>`ทายศัพท์ ${n} กระดาน ${s}`,tagFriend:"(ปริศนาเพื่อน)",tagPrac:"(ฝึก)",
+copiedRes:"คัดลอกผลลัพธ์แล้ว",copiedLinkSend:"คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย",copiedCode:"คัดลอกรหัสแล้ว",copiedLink:"คัดลอกลิงก์แล้ว",
+imgSub:(n,l)=>`${n} กระดาน · ${l}`,imgWon:(a,b)=>`ทายถูกครบใน ${a}/${b} ครั้ง`,imgGot:(a,b)=>`ทายถูก ${a}/${b} กระดาน`,imgAns:"คำตอบ: ",
+lDaily:d=>"ประจำวัน "+d,lSame:n=>"โจทย์เดียวกับที่ "+n+" เล่น",lFriendSame:"โจทย์จากเพื่อน",lFrom:n=>"ปริศนาจาก "+n,lFriend:"ปริศนาจากเพื่อน",lPrac:"ฝึกเล่น",
+iabAndroid:'กดปุ่มด้านล่างเพื่อเปิดใน Chrome แล้วบันทึกรูปได้ทันที หรือกด ⋮ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์"',
+iabIos:'แตะ ⋯ มุมขวาบน (หรือมุมขวาล่าง) แล้วเลือก "เปิดในเบราว์เซอร์ภายนอก" หรือ "Open in Safari" ผลการเล่นนี้จะติดไปด้วย แล้วกดบันทึกรูปใน Safari ได้เลย',
+iabCopied:"คัดลอกลิงก์แล้ว ไปวางใน Chrome หรือ Safari",holdCopy:"กดค้างที่ช่องลิงก์แล้วเลือกคัดลอก",
+saved:"บันทึกรูปแล้ว",cantSave:s=>"บันทึกไม่ได้ในหน้านี้ ลองเปิดเว็บ "+s,noFile:s=>"ถ้าไฟล์ไม่ลง ลองเปิดเว็บ "+s,
+dlAndroid:"กำลังดาวน์โหลด ดูแถบแจ้งเตือน หรือโฟลเดอร์ Download ในแกลเลอรี",dlDone:"บันทึกรูปแล้ว ดูในโฟลเดอร์ดาวน์โหลด",
+imgCopied:"คัดลอกรูปแล้ว วางในแชทได้เลย",imgNoCopy:"เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ใช้ปุ่มบันทึกรูปแทน",noCopy:"คัดลอกไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง",
+needLen:n=>`ต้องพิมพ์ให้ครบ ${n} ตัวอักษร`,dictLoading:"กำลังโหลดพจนานุกรม รอสักครู่แล้วกดส่งอีกครั้ง",notWord:w=>`ไม่มีคำ ${w} ในพจนานุกรม`,allRight:"ถูกครบทุกกระดาน",gameOver:"จบเกม",
+wordN:i=>`คำที่ ${i}`,eFill:"กรุณากรอกคำให้ครบทุกช่อง",eAZ:"ใช้ได้เฉพาะตัวอักษร A–Z ยาว 3–8 ตัว",eLen:n=>`ทุกคำต้องยาวเท่ากัน (คำแรกยาว ${n} ตัว)`,eDup:"มีคำซ้ำกัน กรุณาใช้คำที่ไม่ซ้ำ",
+eOdd:s=>`หมายเหตุ: ${s} ไม่อยู่ในพจนานุกรม ยังใช้เป็นคำตอบได้ (เช่น ชื่อเฉพาะ) แต่ตรวจตัวสะกดอีกครั้งนะ`,
+badCode:"รหัสไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง",loaded:(n,l)=>`ปริศนา ${n} กระดาน คำยาว ${l} ตัว`
+},en:{
+docTitle:"Word Guess · Multi-board",menu:"Menu",homeT:"Back to home",title:"Word Guess",tagline:"Guess English words on 1 · 2 · 4 · 8 boards at once",
+home:"Home",dark:"Dark theme",light:"Light theme",code:"Enter puzzle code",help:"How to play",make:"Make a puzzle for friends",
+daily:"Daily",random:'Practice<span class="xs"> (random)</span>',send:'Send<span class="xs"> this puzzle</span> to a friend',
+mkP:"Type the words you want your friends to guess. All words must be the same length (3–8 letters, A–Z). Then send the link or code. The answers are encoded, so friends can't see them in the link.",
+mkN:"Number of boards",opt1:"1 board (6 guesses)",opt2:"2 boards (7 guesses)",opt4:"4 boards (9 guesses)",opt8:"8 boards (13 guesses)",answers:"Answers",
+mkBy:"Your name (optional)",mkByPh:"e.g. Teacher A",mkHint:"Hint or message for players (optional)",mkHintPh:"e.g. fruits",mkGo:"Create link",close:"Close",
+ready:"Ready to share",link:"Link",codeFor:'Code (friends tap "Enter puzzle code")',lblCode:"Code",copyLink:"Copy link",copyCode:"Copy code",
+mkNote:"If you opened this page on claude.ai, the page address is now set to this puzzle. Use Share, then Copy link, or send the code instead.",
+shH:"Share as image",shAlt:"Result image showing the guessed words and the colour of each tile",shAns:"Show answers in the image (untick to avoid spoilers)",
+iabB:"This app can't save images",iabOpen:"Open in Chrome",iabCopy:"Copy result link",iabLink:"Result link",iabCap:"Or just take a screenshot of the image above",
+share:"Share",save:"Save image",copyImg:"Copy image",shNote:"If the buttons don't work, right-click or long-press the image to save it.",
+sdH:"Send this puzzle to a friend",sdP:"Your friend gets the same words you're playing, with the same number of boards. The answers are hidden in the link.",
+sdBy:"Your name (optional)",sdByPh:"So your friend knows who sent it",cdP:"Paste the code or link your friend sent",start:"Play",
+hlp1:'Type a word and press "Enter". Each guess is played on every board at once. Solve all boards within the allowed number of guesses.',
+hlp2:'<b style="background:var(--ok);color:var(--okInk);padding:0 8px;border-radius:6px">Mint</b> = right letter, right spot<br><b style="background:var(--near);color:var(--nearInk);padding:0 8px;border-radius:6px">Peach</b> = letter is in the word, wrong spot<br><b style="background:var(--no);color:var(--noInk);padding:0 8px;border-radius:6px">Grey</b> = letter is not in the word',
+hlp3:"Each key is split into small colour blocks, one per board; the top-left block is board 1. In Daily mode everyone gets the same words on the same day.",
+hlp4:"Guesses must be real English words (dictionary of 115,000+ words). Answers are picked from common words.",gotIt:"Got it",
+board:n=>"Board "+n,guessed:(a,b)=>`Guesses ${a}/${b}`,len:n=>`${n} letters`,
+bnSame:n=>`Same puzzle ${n||"your friend"} played. Can you beat them?`,bnFrom:n=>`Puzzle from ${n}`,bnFriend:"Puzzle from a friend",hint:"Hint: ",
+kEnter:"Enter",kDel:"Del",win:"Brilliant! All solved",lose:"Out of guesses",used:(a,b)=>`Used ${a} of ${b} guesses`,got:(a,b)=>`Solved ${a} of ${b} boards`,
+rImg:"Share as image",rShare:"Copy result as text",rNew:"Play a random round",
+shareHead:(n,s)=>`Word Guess ${n} board${n>1?"s":""} ${s}`,tagFriend:"(friend's puzzle)",tagPrac:"(practice)",
+copiedRes:"Result copied",copiedLinkSend:"Link copied. Send it to your friend!",copiedCode:"Code copied",copiedLink:"Link copied",
+imgSub:(n,l)=>`${n} board${n>1?"s":""} · ${l}`,imgWon:(a,b)=>`All solved in ${a}/${b} guesses`,imgGot:(a,b)=>`Solved ${a}/${b} boards`,imgAns:"Answers: ",
+lDaily:d=>"Daily "+d,lSame:n=>"Same puzzle "+n+" played",lFriendSame:"Puzzle from a friend",lFrom:n=>"Puzzle from "+n,lFriend:"Puzzle from a friend",lPrac:"Practice",
+iabAndroid:'Tap the button below to open in Chrome and save the image, or tap ⋮ at the top right and choose "Open in browser".',
+iabIos:'Tap ⋯ at the top right (or bottom right) and choose "Open in external browser" or "Open in Safari". Your result comes along, then save the image in Safari.',
+iabCopied:"Link copied. Paste it into Chrome or Safari",holdCopy:"Long-press the link box and choose Copy",
+saved:"Image saved",cantSave:s=>"Can't save on this page. Try opening "+s,noFile:s=>"If the file didn't download, try opening "+s,
+dlAndroid:"Downloading. Check the notification bar or the Download folder in your gallery",dlDone:"Image saved to your Downloads folder",
+imgCopied:"Image copied. Paste it into a chat",imgNoCopy:"This browser can't copy images. Use Save image instead",noCopy:"Couldn't copy. Please select the text and copy it yourself",
+needLen:n=>`Type all ${n} letters`,dictLoading:"Loading the dictionary. Wait a moment and press Enter again",notWord:w=>`${w} is not in the dictionary`,allRight:"All boards solved",gameOver:"Game over",
+wordN:i=>`Word ${i}`,eFill:"Please fill in every word",eAZ:"Use letters A–Z only, 3–8 letters long",eLen:n=>`All words must be the same length (the first word has ${n} letters)`,eDup:"Some words repeat. Please use different words",
+eOdd:s=>`Note: ${s} is not in the dictionary. It still works as an answer (e.g. a name), but check the spelling.`,
+badCode:"Invalid code. Try copying it again",loaded:(n,l)=>`Puzzle: ${n} board${n>1?"s":""}, ${l}-letter words`
+}};
+const langs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]).map(x=>String(x).toLowerCase());
+let lang=store.get("tsd-lang");if(lang!=="th"&&lang!=="en")lang=langs.some(x=>x.startsWith("th"))?"th":"en";
+const T=(k,...a)=>{let v=L[lang][k];if(v===undefined)v=L.th[k];return typeof v==="function"?v(...a):v};
+function applyLang(){const h=document.documentElement;h.lang=lang;document.title=T("docTitle");
+ document.querySelectorAll("[data-i18n]").forEach(e=>e.innerHTML=T(e.dataset.i18n));
+ document.querySelectorAll("[data-i18n-ph]").forEach(e=>e.placeholder=T(e.dataset.i18nPh));
+ document.querySelectorAll("[data-i18n-aria]").forEach(e=>e.setAttribute("aria-label",T(e.dataset.i18nAria)));
+ document.querySelectorAll("[data-i18n-title]").forEach(e=>e.title=T(e.dataset.i18nTitle));
+ document.querySelectorAll("[data-i18n-alt]").forEach(e=>e.alt=T(e.dataset.i18nAlt));
+ for(const b of $("segLang").children)b.setAttribute("aria-pressed",b.dataset.l===lang)}
 let DICT=null,dictState="loading";
 fetch("words.txt").then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{DICT=new Set(t.split(/\r?\n/));dictState="ok"}).catch(()=>{dictState="off"});
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -252,10 +344,10 @@ function render(){const done=over();
    else if(r===G.guesses.length&&sa<0&&!done){cls+=" cur";for(let i=0;i<G.len;i++)cells+=`<div class="c${cur[i]?" f":""}">${cur[i]||""}</div>`}
    else cells=`<div class="c"></div>`.repeat(G.len);
    rows+=`<div class="${cls}">${cells}</div>`}
-  return `<div class="bd${sa>=0?" won done":""}" aria-label="กระดาน ${b+1}">${rows}</div>`}).join("");
- $("info").innerHTML=[`ทายแล้ว ${G.guesses.length}/${G.max} ครั้ง`,`คำยาว ${G.len} ตัว`].concat(G.src==="daily"?[today()]:[]).map(x=>`<span>${x}</span>`).join(" · ");
+  return `<div class="bd${sa>=0?" won done":""}" aria-label="${T("board",b+1)}">${rows}</div>`}).join("");
+ $("info").innerHTML=[T("guessed",G.guesses.length,G.max),T("len",G.len)].concat(G.src==="daily"?[today()]:[]).map(x=>`<span>${x}</span>`).join(" · ");
  const m=G.meta,bn=$("banner");bn.innerHTML="";
- if(G.src==="custom"){const d=document.createElement("div");d.className="banner";const t=document.createElement("b");t.textContent=m.r?`โจทย์เดียวกับที่${m.n?" "+m.n+" ":"เพื่อน"}เล่น ลองมาแข่งกัน`:m.n?`ปริศนาจาก ${m.n}`:"ปริศนาจากเพื่อน";d.append(t);if(m.h){d.append(document.createElement("br"),document.createTextNode("คำใบ้: "+m.h))}bn.append(d)}
+ if(G.src==="custom"){const d=document.createElement("div");d.className="banner";const b=document.createElement("b");b.textContent=m.r?T("bnSame",m.n):m.n?T("bnFrom",m.n):T("bnFriend");d.append(b);if(m.h){d.append(document.createElement("br"),document.createTextNode(T("hint")+m.h))}bn.append(d)}
  renderKb();renderRes()}
 
 const ROWS=["QWERTYUIOP","ASDFGHJKL","-ZXCVBNM+"];
@@ -263,18 +355,18 @@ function letterState(b,ch){const sa=solvedAt(b);if(sa>=0)return"sv";let best="";
  G.guesses.forEach(g=>{const sc=score(g,G.words[b]);[...g].forEach((c,i)=>{if(c===ch&&(!best||rank[sc[i]]>rank[best]))best=sc[i]})});return best}
 function renderKb(){const n=G.words.length,cols=n===1?1:n===2?2:n===4?2:4;
  $("kb").innerHTML=ROWS.map(r=>`<div class="kr">${[...r].map(ch=>{
-  if(ch==="+")return`<button class="k w" data-key="Enter">ส่ง</button>`;if(ch==="-")return`<button class="k w" data-key="Backspace">ลบ</button>`;
+  if(ch==="+")return`<button class="k w" data-key="Enter">${T("kEnter")}</button>`;if(ch==="-")return`<button class="k w" data-key="Backspace">${T("kDel")}</button>`;
   const st=G.words.map((w,b)=>letterState(b,ch));const solid=n===1&&st[0]&&st[0]!=="no";
   const gone=st.every(s=>s==="no"||s==="sv")&&st.includes("no");
   return`<button class="k${solid?" solid":""}${gone?" gone":""}" data-key="${ch}"><div class="km" style="grid-template-columns:repeat(${cols},1fr)">${st.map(s=>`<i class="${s}"></i>`).join("")}</div><span>${ch}</span></button>`}).join("")}</div>`).join("")}
 
 function renderRes(){const box=$("resBox");if(!over()){box.innerHTML="";return}
  const n=G.words.length,won=G.words.every((w,b)=>solvedAt(b)>=0);
- box.innerHTML=`<div id="res"><h2>${won?"เยี่ยมมาก ทายถูกครบ":"หมดสิทธิ์ทายแล้ว"}</h2><div>${won?`ใช้ไป ${G.guesses.length} จาก ${G.max} ครั้ง`:`ทายถูก ${G.words.filter((w,b)=>solvedAt(b)>=0).length} จาก ${n} กระดาน`}</div>
+ box.innerHTML=`<div id="res"><h2>${won?T("win"):T("lose")}</h2><div>${won?T("used",G.guesses.length,G.max):T("got",G.words.filter((w,b)=>solvedAt(b)>=0).length,n)}</div>
  <div class="ans">${G.words.map((w,b)=>`<span class="${solvedAt(b)>=0?"ok":""}">${w}</span>`).join("")}</div>
- <div class="btns"><button class="btn" id="rImg">แชร์เป็นรูปภาพ</button><button class="btn alt" id="rShare">คัดลอกผลเป็นข้อความ</button><button class="btn alt" id="rNew">เล่นแบบสุ่มอีกรอบ</button><button class="btn alt" id="rMake">สร้างปริศนาให้เพื่อน</button></div></div>`;
- $("rShare").onclick=()=>copy(shareText(),"คัดลอกผลลัพธ์แล้ว");$("rImg").onclick=openShareImg;$("rNew").onclick=()=>{kind="random";clearHash();startStd()};$("rMake").onclick=openMake}
-function shareText(){const n=G.words.length,head=`ทายศัพท์ ${n} กระดาน ${G.src==="daily"?today():G.src==="custom"?"(ปริศนาเพื่อน)":"(ฝึก)"}`;
+ <div class="btns"><button class="btn" id="rImg">${T("rImg")}</button><button class="btn alt" id="rShare">${T("rShare")}</button><button class="btn alt" id="rNew">${T("rNew")}</button><button class="btn alt" id="rMake">${T("make")}</button></div></div>`;
+ $("rShare").onclick=()=>copy(shareText(),T("copiedRes"));$("rImg").onclick=openShareImg;$("rNew").onclick=()=>{kind="random";clearHash();startStd()};$("rMake").onclick=openMake}
+function shareText(){const n=G.words.length,head=T("shareHead",n,G.src==="daily"?today():G.src==="custom"?T("tagFriend"):T("tagPrac"));
  if(n===1){const sa=solvedAt(0);return head+` ${sa>=0?sa+1:"X"}/${G.max}\n`+G.guesses.slice(0,sa>=0?sa+1:G.max).map(g=>score(g,G.words[0]).map(s=>s==="ok"?"🟩":s==="near"?"🟧":"⬜").join("")).join("\n")}
  const nums=G.words.map((w,b)=>{const s=solvedAt(b);return s>=0?String(s+1):"🟥"});let out=head+"\n";for(let i=0;i<n;i+=2)out+=nums.slice(i,i+2).join(" ")+"\n";return out.trim()}
 
@@ -287,8 +379,8 @@ function buildSend(){const o={w:G.words};
  const c=enc(o);$("sCode").value=c;$("sLink").value=SITE_URL+"#"+c}
 $("bSend").onclick=()=>{$("sByWrap").hidden=G.src==="custom";if(!$("sBy").value)$("sBy").value=store.get("tsd-name")||"";buildSend();$("dSend").showModal()};
 $("sBy").oninput=buildSend;
-$("sCopyL").onclick=()=>copy($("sLink").value,"คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย");
-$("sCopyC").onclick=()=>copy($("sCode").value,"คัดลอกรหัสแล้ว");
+$("sCopyL").onclick=()=>copy($("sLink").value,T("copiedLinkSend"));
+$("sCopyC").onclick=()=>copy($("sCode").value,T("copiedCode"));
 $("sLink").onfocus=$("sCode").onfocus=e=>e.target.select();
 async function drawImg(showAns){
  const FAM='"IBM Plex Sans Thai"';try{await Promise.all([document.fonts.load(`600 32px ${FAM}`),document.fonts.load(`400 16px ${FAM}`),document.fonts.load(`500 16px ${FAM}`)])}catch(e){}
@@ -303,13 +395,14 @@ async function drawImg(showAns){
  const rr=(X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)};
  x.fillStyle="#f6f3fb";x.fillRect(0,0,W,H);
  x.fillStyle="#ffffff";rr(14,14,W-28,H-28,22);x.fill();
- x.fillStyle="#b8a9ec";x.beginPath();x.arc(W/2-82,52,8,0,7);x.fill();x.fillStyle="#f8d7e1";x.beginPath();x.arc(W/2-68,52,8,0,7);x.fill();
  x.textAlign="center";x.textBaseline="alphabetic";
- x.font=F(600,34);x.fillStyle="#3b3848";x.fillText("ทายศัพท์",W/2+10,64);
+ x.font=F(600,34);const ttl=T("title"),tw=x.measureText(ttl).width,tx0=W/2+12;
+ x.fillStyle="#b8a9ec";x.beginPath();x.arc(tx0-tw/2-26,52,8,0,7);x.fill();x.fillStyle="#f8d7e1";x.beginPath();x.arc(tx0-tw/2-12,52,8,0,7);x.fill();
+ x.fillStyle="#3b3848";x.fillText(ttl,tx0,64);
  const won=G.words.every((w,b)=>solvedAt(b)>=0),k=G.words.filter((w,b)=>solvedAt(b)>=0).length;
  const lbl=gameLabel();
- x.font=F(400,16);x.fillStyle="#9894a8";x.fillText(`${n} กระดาน · ${lbl}`,W/2,90);
- x.font=F(500,17);x.fillStyle="#5b4b9e";x.fillText(won?`ทายถูกครบใน ${G.guesses.length}/${G.max} ครั้ง`:`ทายถูก ${k}/${n} กระดาน`,W/2,112);
+ x.font=F(400,16);x.fillStyle="#9894a8";x.fillText(T("imgSub",n,lbl),W/2,90);
+ x.font=F(500,17);x.fillStyle="#5b4b9e";x.fillText(won?T("imgWon",G.guesses.length,G.max):T("imgGot",k,n),W/2,112);
  const COL={ok:"#a8e0c8",near:"#f9cfa6",no:"#e3e1ea"},INK={ok:"#1f4d3d",near:"#6b3a12",no:"#8b879a"},x0=(W-gridW)/2,y0=headH+8;
  G.words.forEach((w,b)=>{const bx=x0+(b%cols)*(bw+bgap),by=y0+Math.floor(b/cols)*(bh+bgap),s=solvedAt(b);
   if(n>1){x.fillStyle=s>=0?"#eef9f3":"#f7f6fa";rr(bx-8,by-8,bw+16,bh+16,14);x.fill()}
@@ -318,11 +411,11 @@ async function drawImg(showAns){
     x.fillStyle=COL[sc[i]];rr(tx,ty,t,t,t*.22);x.fill();
     x.fillStyle=INK[sc[i]];x.font=F(600,Math.round(t*.5));x.textBaseline="middle";x.fillText(g[i],tx+t/2,ty+t/2+1);x.textBaseline="alphabetic"}}
   if(s<0&&!rowsOf(b)){x.fillStyle="#9894a8";x.font=F(400,14);x.fillText("—",bx+bw/2,by+t/2)}});
- if(showAns){x.font=F(500,18);x.fillStyle="#5b4b9e";x.fillText("คำตอบ: "+G.words.join(" · "),W/2,headH+gridH+48)}
+ if(showAns){x.font=F(500,18);x.fillStyle="#5b4b9e";x.fillText(T("imgAns")+G.words.join(" · "),W/2,headH+gridH+48)}
  x.font=F(400,14);x.fillStyle="#9894a8";x.fillText(SITE,W/2,H-28);
  return new Promise(res=>cv.toBlob(bl=>res({bl,url:cv.toDataURL("image/png")}),"image/png"))}
 async function refreshImg(){$("shImg").style.opacity=.4;const r=await drawImg($("shAns").checked);imgBlob=r.bl;$("shImg").src=r.url;$("shImg").style.opacity=1}
-function gameLabel(){if(G.meta.l)return G.meta.l;return G.src==="daily"?"ประจำวัน "+today():G.src==="custom"?(G.meta.r?(G.meta.n?"โจทย์เดียวกับที่ "+G.meta.n+" เล่น":"โจทย์จากเพื่อน"):G.meta.n?"ปริศนาจาก "+G.meta.n:"ปริศนาจากเพื่อน"):"ฝึกเล่น"}
+function gameLabel(){if(G.meta.l)return G.meta.l;return G.src==="daily"?T("lDaily",today()):G.src==="custom"?(G.meta.r?(G.meta.n?T("lSame",G.meta.n):T("lFriendSame")):G.meta.n?T("lFrom",G.meta.n):T("lFriend")):T("lPrac")}
 /* in-app browsers (Messenger, Facebook, LINE, IG...) block downloads, clipboard images and long-press save */
 const UA=navigator.userAgent||"",IN_APP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|KAKAOTALK|TikTok|musical_ly/i.test(UA),ANDROID=/Android/i.test(UA);
 function resultCode(){const o={w:G.words,g:G.guesses,l:gameLabel()};return enc(o)}
@@ -333,10 +426,10 @@ function openShareImg(){
   try{history.replaceState(null,"",location.pathname+"#"+c)}catch(e){}
   $("iabLink").value=url;
   $("iabOpen").hidden=!ANDROID;$("iabOpen").style.display=ANDROID?"inline-flex":"none";$("iabOpen").href="intent://"+SITE+"/?r="+c+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(url)+";end";
-  $("iabHow").textContent=ANDROID?"กดปุ่มด้านล่างเพื่อเปิดใน Chrome แล้วบันทึกรูปได้ทันที หรือกด ⋮ มุมขวาบน แล้วเลือก \"เปิดในเบราว์เซอร์\"":"แตะ ⋯ มุมขวาบน (หรือมุมขวาล่าง) แล้วเลือก \"เปิดในเบราว์เซอร์ภายนอก\" หรือ \"Open in Safari\" ผลการเล่นนี้จะติดไปด้วย แล้วกดบันทึกรูปใน Safari ได้เลย"}
+  $("iabHow").textContent=ANDROID?T("iabAndroid"):T("iabIos")}
  $("dShare").showModal();refreshImg()}
 $("iabCopy").onclick=()=>{const i=$("iabLink");i.focus();i.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(()=>toast("คัดลอกลิงก์แล้ว ไปวางใน Chrome หรือ Safari"),()=>toast(ok?"คัดลอกลิงก์แล้ว":"กดค้างที่ช่องลิงก์แล้วเลือกคัดลอก"));else toast(ok?"คัดลอกลิงก์แล้ว":"กดค้างที่ช่องลิงก์แล้วเลือกคัดลอก")};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(()=>toast(T("iabCopied")),()=>toast(ok?T("copiedLink"):T("holdCopy")));else toast(ok?T("copiedLink"):T("holdCopy"))};
 $("shAns").onchange=refreshImg;
 $("shNative").onclick=()=>{if(!imgBlob)return;navigator.share({files:[new File([imgBlob],"tayasap.png",{type:"image/png"})],text:shareText()}).catch(()=>{})};
 /* save: claude.ai viewer -> downloads capability; normal site -> share sheet on phones, else link download */
@@ -344,29 +437,29 @@ let DL=null;try{if(window.claude&&typeof window.claude.use==="function")window.c
 const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
 const fname=()=>"tayasap-"+today()+".png";
 $("shSave").onclick=async()=>{if(!imgBlob)return;
- if(DL){try{await DL.save({filename:fname(),data:imgBlob});toast("บันทึกรูปแล้ว")}catch(e){if(e&&e.code!=="declined")toast("บันทึกไม่ได้ในหน้านี้ ลองเปิดเว็บ "+SITE)}return}
+ if(DL){try{await DL.save({filename:fname(),data:imgBlob});toast(T("saved"))}catch(e){if(e&&e.code!=="declined")toast(T("cantSave",SITE))}return}
  const file=new File([imgBlob],fname(),{type:"image/png"});
  /* iPhone/iPad: share sheet has "Save Image"; Android/desktop: real file download via blob: URL (data: URLs fail on Android Chrome) */
  if(/iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
   try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==="AbortError")return}}
  const u=URL.createObjectURL(imgBlob),a=document.createElement("a");a.href=u;a.download=fname();a.rel="noopener";a.style.display="none";
  document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},60000);
- toast(inFrame?"ถ้าไฟล์ไม่ลง ลองเปิดเว็บ "+SITE:ANDROID?"กำลังดาวน์โหลด ดูแถบแจ้งเตือน หรือโฟลเดอร์ Download ในแกลเลอรี":"บันทึกรูปแล้ว ดูในโฟลเดอร์ดาวน์โหลด")};
+ toast(inFrame?T("noFile",SITE):ANDROID?T("dlAndroid"):T("dlDone"))};
 $("shCopy").onclick=async()=>{if(!imgBlob)return;
  try{if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)throw 0;
-  await navigator.clipboard.write([new ClipboardItem({"image/png":Promise.resolve(imgBlob)})]);toast("คัดลอกรูปแล้ว วางในแชทได้เลย")}
- catch(e){toast("เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ใช้ปุ่มบันทึกรูปแทน")}};
+  await navigator.clipboard.write([new ClipboardItem({"image/png":Promise.resolve(imgBlob)})]);toast(T("imgCopied"))}
+ catch(e){toast(T("imgNoCopy"))}};
 
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1800)}
-function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>toast("คัดลอกไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง"))}
+function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>toast(T("noCopy")))}
 function shakeRow(){const r=document.querySelectorAll(".row.cur");r.forEach(x=>{x.classList.remove("shake");void x.offsetWidth;x.classList.add("shake")})}
 
 function press(k){if(!G||over()||document.querySelector("dialog[open]"))return;
- if(k==="Enter"){if(cur.length!==G.len){toast(`ต้องพิมพ์ให้ครบ ${G.len} ตัวอักษร`);shakeRow();return}
-  if(dictState==="loading"){toast("กำลังโหลดพจนานุกรม รอสักครู่แล้วกดส่งอีกครั้ง");return}
-  if(DICT&&!DICT.has(cur)&&!G.words.includes(cur)){const bad=cur;toast(`ไม่มีคำ ${bad} ในพจนานุกรม`);shakeRow();setTimeout(()=>{if(cur===bad){cur="";render()}},450);return}
+ if(k==="Enter"){if(cur.length!==G.len){toast(T("needLen",G.len));shakeRow();return}
+  if(dictState==="loading"){toast(T("dictLoading"));return}
+  if(DICT&&!DICT.has(cur)&&!G.words.includes(cur)){const bad=cur;toast(T("notWord",bad));shakeRow();setTimeout(()=>{if(cur===bad){cur="";render()}},450);return}
   G.guesses.push(cur);cur="";if(G.key)store.set(G.key,G.guesses);render();
-  if(over())toast(G.words.every((w,b)=>solvedAt(b)>=0)?"ถูกครบทุกกระดาน":"จบเกม");return}
+  if(over())toast(G.words.every((w,b)=>solvedAt(b)>=0)?T("allRight"):T("gameOver"));return}
  if(k==="Backspace"){cur=cur.slice(0,-1);render();return}
  if(/^[A-Z]$/.test(k)&&cur.length<G.len){cur+=k;render()}}
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,select,dialog"))return;
@@ -389,26 +482,26 @@ $("bCode").onclick=()=>{$("cErr").textContent="";$("cIn").value="";$("dCode").sh
 $("bMake").onclick=openMake;
 function openMake(){$("mOut").hidden=true;$("mErr").textContent="";fillWordInputs();$("dMake").showModal()}
 function fillWordInputs(){const n=+$("mN").value,old=[...$("mWords").querySelectorAll("input")].map(i=>i.value);
- $("mWords").innerHTML=Array.from({length:n},(_,i)=>`<input maxlength="8" autocomplete="off" spellcheck="false" aria-label="คำที่ ${i+1}" placeholder="คำที่ ${i+1}">`).join("");
+ $("mWords").innerHTML=Array.from({length:n},(_,i)=>`<input maxlength="8" autocomplete="off" spellcheck="false" aria-label="${T("wordN",i+1)}" placeholder="${T("wordN",i+1)}">`).join("");
  $("mWords").querySelectorAll("input").forEach((x,i)=>{x.value=old[i]||"";x.oninput=()=>{x.value=x.value.toUpperCase().replace(/[^A-Z]/g,"")}})}
 $("mN").onchange=fillWordInputs;
 $("fMake").onsubmit=e=>{e.preventDefault();const w=[...$("mWords").querySelectorAll("input")].map(i=>i.value.trim().toUpperCase());
- const err=$("mErr");if(w.some(x=>!x))return err.textContent="กรุณากรอกคำให้ครบทุกช่อง";
- if(w.some(x=>!/^[A-Z]{3,8}$/.test(x)))return err.textContent="ใช้ได้เฉพาะตัวอักษร A–Z ยาว 3–8 ตัว";
- if(w.some(x=>x.length!==w[0].length))return err.textContent=`ทุกคำต้องยาวเท่ากัน (คำแรกยาว ${w[0].length} ตัว)`;
- if(new Set(w).size!==w.length)return err.textContent="มีคำซ้ำกัน กรุณาใช้คำที่ไม่ซ้ำ";
+ const err=$("mErr");if(w.some(x=>!x))return err.textContent=T("eFill");
+ if(w.some(x=>!/^[A-Z]{3,8}$/.test(x)))return err.textContent=T("eAZ");
+ if(w.some(x=>x.length!==w[0].length))return err.textContent=T("eLen",w[0].length);
+ if(new Set(w).size!==w.length)return err.textContent=T("eDup");
  const o={w};const by=$("mBy").value.trim(),h=$("mHint").value.trim();if(by)o.n=by;if(h)o.h=h;
- const odd=DICT?w.filter(x=>!DICT.has(x)):[];err.textContent=odd.length?`หมายเหตุ: ${odd.join(", ")} ไม่อยู่ในพจนานุกรม ยังใช้เป็นคำตอบได้ (เช่น ชื่อเฉพาะ) แต่ตรวจตัวสะกดอีกครั้งนะ`:"";
+ const odd=DICT?w.filter(x=>!DICT.has(x)):[];err.textContent=odd.length?T("eOdd",odd.join(", ")):"";
  const code=enc(o);if(location.hash!=="#"+code){ignoreHash=true;try{location.hash=code}catch(x){ignoreHash=false}}
  let link=SITE_URL+"#"+code;$("oLink").value=link;$("oCode").value=code;$("mOut").hidden=false};
-$("cLink").onclick=()=>copy($("oLink").value,"คัดลอกลิงก์แล้ว");
-$("cCode").onclick=()=>copy($("oCode").value,"คัดลอกรหัสแล้ว");
+$("cLink").onclick=()=>copy($("oLink").value,T("copiedLink"));
+$("cCode").onclick=()=>copy($("oCode").value,T("copiedCode"));
 $("oLink").onfocus=$("oCode").onfocus=e=>e.target.select();
-$("fCode").onsubmit=e=>{e.preventDefault();const o=dec($("cIn").value);if(!o){$("cErr").textContent="รหัสไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง";return}
+$("fCode").onsubmit=e=>{e.preventDefault();const o=dec($("cIn").value);if(!o){$("cErr").textContent=T("badCode");return}
  $("dCode").close();loadCustom(o)};
 function loadCustom(o){newGame(o.w,"custom",{n:o.n?String(o.n).slice(0,24):"",h:o.h?String(o.h).slice(0,80):"",r:!!o.r,l:o.l?String(o.l).slice(0,60):""});syncBar();
  if(o.g){G.guesses=o.g.slice();render();if(over())setTimeout(openShareImg,400);return}
- toast(`ปริศนา ${o.w.length} กระดาน คำยาว ${o.w[0].length} ตัว`)}
+ toast(T("loaded",o.w.length,o.w[0].length))}
 function clearHash(){if(location.hash){try{history.replaceState(null,"",location.pathname+location.search)}catch(x){ignoreHash=true;location.hash=""}}}
 function fromHash(){const o=location.hash.length>1&&dec(location.hash.slice(1));if(o){loadCustom(o);return true}return false}
 window.addEventListener("hashchange",()=>{if(ignoreHash){ignoreHash=false;return}fromHash()});
@@ -417,9 +510,13 @@ let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>
 /* home + theme */
 function goHome(){document.querySelectorAll("dialog[open]").forEach(d=>d.close());clearHash();kind="daily";startStd();window.scrollTo(0,0)}
 $("bHome").onclick=goHome;$("homeT").onclick=e=>{e.preventDefault();goHome()};
-function setUi(m){document.documentElement.dataset.ui=m;$("bTheme").textContent=m==="dark"?"ธีมสว่าง":"ธีมมืด";$("bTheme").setAttribute("aria-pressed",m==="dark")}
+function setUi(m){document.documentElement.dataset.ui=m;$("bTheme").textContent=m==="dark"?T("light"):T("dark");$("bTheme").setAttribute("aria-pressed",m==="dark")}
 let ui=store.get("tsd-ui");if(ui!=="dark"&&ui!=="light")ui=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";setUi(ui);
 $("bTheme").onclick=()=>{ui=ui==="dark"?"light":"dark";store.set("tsd-ui",ui);setUi(ui)};
+applyLang();setUi(ui);
+$("segLang").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.l===lang)return;lang=b.dataset.l;store.set("tsd-lang",lang);
+ applyLang();setUi(ui);$("mErr").textContent="";$("cErr").textContent="";
+ if($("dMake").open)fillWordInputs();if(G)render();if($("dShare").open){if(IN_APP)$("iabHow").textContent=ANDROID?T("iabAndroid"):T("iabIos");refreshImg()}};
 
 const qr=(()=>{try{return new URLSearchParams(location.search).get("r")}catch(e){return null}})(),qo=qr&&dec(qr);
 if(qo){try{history.replaceState(null,"",location.pathname+"#"+qr)}catch(e){}loadCustom(qo)}
