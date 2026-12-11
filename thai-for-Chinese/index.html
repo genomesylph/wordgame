@@ -799,7 +799,7 @@ function zhVoice(){if(ZV)return ZV;const vs=thVoices();let pick="";try{pick=loca
 const vRate=()=>{try{return +(localStorage.getItem("th-rate")||0)||0}catch(e){return 0}};
 function voiceUI(){const vs=thVoices(),cur=zhVoice(),k=vKind();
   for(const b of $("vKind").querySelectorAll("[data-k]")){b.classList.toggle("red",b.dataset.k===k);if(b.dataset.k!=="dev")b.disabled=!AV}
-  $("vNote").textContent=AV?"女声、男声是 Google 高质量录音，每台设备听到的都一样。本机声音用的是这台设备自带的泰语声音":"高质量录音还没生成，现在用本机声音。声音不清楚时可以换一个本机声音或调慢速度";
+  $("vNote").textContent=AV?"女声、男声是高质量 AI 录音，每台设备听到的都一样。本机声音用的是这台设备自带的泰语声音":"高质量录音还没生成，现在用本机声音。声音不清楚时可以换一个本机声音或调慢速度";
   $("vSel").style.display=k==="dev"?"":"none";
   $("vSel").innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.voiceURI)}"${cur&&v.voiceURI===cur.voiceURI?" selected":""}>${esc(v.name)}${v.localService===false?" · 在线":""}</option>`).join(""):`<option>这台设备没有泰语声音</option>`;
   $("vSel").disabled=!vs.length;const r=vRate()||.7;

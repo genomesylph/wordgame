@@ -1,7 +1,8 @@
-# Makes the Google (Chirp 3: HD) recordings for the Thai for Chinese site.
-# Run it from the Actions tab: "Thai audio (Google TTS)" > Run workflow.
-# Needs the repository secret GOOGLE_TTS_KEY. Only files that are missing are made, so running it again is cheap.
-name: Thai audio (Google TTS)
+# Makes the Thai recordings (female + male) for the Thai for Chinese site.
+# Run it from the Actions tab: "Thai audio" > Run workflow.
+# Uses Microsoft Azure when the secrets AZURE_TTS_KEY and AZURE_TTS_REGION exist, otherwise Google (GOOGLE_TTS_KEY).
+# Only files that are missing are made, so running it again continues where it stopped.
+name: Thai audio
 on:
   workflow_dispatch:
 permissions:
@@ -17,10 +18,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
       - name: Make recordings
         env:
+          AZURE_TTS_KEY: ${{ secrets.AZURE_TTS_KEY }}
+          AZURE_TTS_REGION: ${{ secrets.AZURE_TTS_REGION }}
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
-        run: python thai-for-Chinese/tools/make_audio.py
+        run: |
+          if [ -n "$AZURE_TTS_KEY" ]; then python thai-for-Chinese/tools/make_audio_azure.py
+          else python thai-for-Chinese/tools/make_audio.py; fi
       - name: Save recordings to the repository
         if: always()
         run: |
@@ -28,6 +35,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add thai-for-Chinese/audio
           git diff --cached --quiet && { echo "Nothing new"; exit 0; }
-          git commit -q -m "Thai audio: add Google recordings"
+          git commit -q -m "Thai audio: add recordings"
           git pull --rebase -q origin "${GITHUB_REF_NAME}"
           git push -q origin "HEAD:${GITHUB_REF_NAME}"
