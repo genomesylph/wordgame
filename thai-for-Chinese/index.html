@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thai Learning by Ren Nanfeng · 泰语学习</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, focused study companion; one card at a time.
    IDEA: a flashcard on white paper with a red seal stamp (印) marking progress.
    PICTURE: the big hanzi card itself, top of the screen.
    COLOUR: white paper, ink black, vermilion seal accent, jade for right, brick for wrong.
-   TYPE: Noto Serif SC for characters, IBM Plex Sans Thai for everything else. */
+   TYPE: Sarabun (standard looped Thai) for Thai, Noto Sans SC for Chinese. */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f5f2,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#1a1a1a,#ecebe7);--mute:light-dark(#6f6c66,#a3a09a);
 --line:light-dark(#e4e1db,#2e2d2a);--seal:light-dark(#c8102e,#ff5a5f);--sealSoft:light-dark(#fbe7ea,#3a1c20);
@@ -19,10 +19,10 @@
 --chip:light-dark(#efede8,#262523)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei","IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei","Sarabun",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,textarea:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
-.hz{font-family:"Noto Sans Thai","IBM Plex Sans Thai","Thonburi","Leelawadee UI",sans-serif}
+.hz{font-family:"Sarabun","Thonburi","Tahoma",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -165,7 +165,7 @@ main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 16px 120px}
 .card.wr .word.thq{margin:14px 0 2px;font-size:clamp(22px,6vw,32px)}.card.wr .py{min-height:26px}
 .word.thq{font-family:inherit;font-size:clamp(26px,7.5vw,40px);line-height:1.3;font-weight:600;margin:24px 0 8px}
 .play{width:96px;height:96px;border-radius:50%;border:0;background:var(--sealSoft);font-size:40px;margin:6px auto}
-.ch.hzc button{font-family:"Noto Sans Thai","IBM Plex Sans Thai",sans-serif;font-size:24px;text-align:center;min-height:68px}
+.ch.hzc button{font-family:"Sarabun","Thonburi","Tahoma",sans-serif;font-size:24px;text-align:center;min-height:68px}
 .ch.two button small{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .ch.tone5{grid-template-columns:1fr 1fr}.ch.tone5 button{text-align:center;min-height:62px}.ch.tone5 button:last-child{grid-column:1/-1}
 .ch.wctl button{text-align:center;font-size:15px;min-height:50px}
@@ -285,6 +285,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .unsure{display:inline-block;margin-left:6px;font-weight:500;color:var(--bad)}
 .nod{color:var(--mute);font-size:14px;padding:12px 0}
 .src{font-size:12px;color:var(--mute);margin-top:12px}
+.thelp{border:0;background:var(--sealSoft);color:var(--seal);border-radius:999px;min-height:28px;padding:2px 10px;margin-left:8px;font-size:12px;font-weight:600;vertical-align:middle}
+.tg h3{font-size:16px;margin:18px 0 6px}.tg p{font-size:15px;color:var(--ink);margin:6px 0}
+.tg .ih h2{margin:0;font-size:19px;flex:1}
+.trow{display:grid;grid-template-columns:52px 64px minmax(0,1fr) 44px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.trow .mk{font:600 30px/1 "Noto Sans","Segoe UI",system-ui,sans-serif;color:var(--seal);text-align:center}
+.trow svg{width:64px;height:40px}.trow svg line{stroke:var(--line);stroke-width:1}.trow svg path{fill:none;stroke:var(--seal);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.trow .tn{line-height:1.4;font-size:14px}.trow .tn b{font-size:16px}.trow .tn small{display:block;color:var(--mute);font-size:13px}
+.trow .tn .hz{font-size:19px}.trow .say{position:static}
+.xw{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.xw .hz{font-size:24px;min-width:2.8em}.xw div{flex:1;line-height:1.4;font-size:14px}.xw div b{color:var(--seal);font-size:17px;font-weight:500}.xw .say{position:static;flex:none}
+.sym{width:100%;border-collapse:collapse;font-size:14px}.sym td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+.sym td:first-child{font:600 18px/1.3 "Noto Sans","Segoe UI",system-ui,sans-serif;color:var(--seal);white-space:nowrap;width:4.2em}.sym .hz{font-size:16px}
 </style>
 <style>
 #dAcc form{display:grid;gap:10px;margin-top:4px}
@@ -353,6 +365,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   .parts{gap:10px;margin:16px 0 4px}.pt{font-size:21px;padding:6px 14px;border-radius:12px}.pt .hz{font-size:28px}.pt em{font-size:14px}
   .fact,.trick{font-size:22px;line-height:1.6;padding:16px 22px;margin-top:14px;border-radius:14px}.lab{font-size:16px;margin-bottom:6px}
   .src{font-size:15px}
+  .thelp{font-size:14px;min-height:32px}.tg h3{font-size:22px}.tg p{font-size:18px}.tg .ih h2{font-size:26px}
+  .trow{grid-template-columns:70px 90px minmax(0,1fr) 52px;gap:16px}.trow .mk{font-size:40px}.trow svg{width:90px;height:52px}
+  .trow .tn{font-size:18px}.trow .tn b{font-size:21px}.trow .tn small{font-size:16px}.trow .tn .hz{font-size:24px}
+  .xw .hz{font-size:32px}.xw div{font-size:18px}.xw div b{font-size:22px}.sym{font-size:18px}.sym td:first-child{font-size:24px}.sym .hz{font-size:21px}
 }
 </style>
 <script>
@@ -547,7 +563,7 @@ function speak(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang="th-TH
 
 let step="py",pyOk=false;
 const STEPL={py:"1/2 · 选择读音",mean:"2/2 · 选择意思",rev:"选出意思相符的泰语词",listen:"听音选词（点 🔊 可重听）",tone:"听音选声调（点 🔊 可重听）",cons:"这个辅音的发音和类别是？",write:""};
-function setStep(st){step=st;$("stepL").textContent=STEPL[st]||"";
+function setStep(st){step=st;$("stepL").textContent=STEPL[st]||"";if(st==="py"||st==="tone")$("stepL").insertAdjacentHTML("beforeend",`<button class="thelp" data-tg="1">怎么看声调？</button>`);
   $("ch").className="ch"+(st==="py"||st==="cons"?" two":st==="tone"?" tone5":st==="rev"||st==="listen"?" two hzc":st==="write"?" two wctl":"")}
 const DOTS=s=>Array.from({length:MASTER},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
 const SHELL=`<span class="tag" id="cTag"></span><span class="dots" id="cDots"></span><button class="info" id="bInfo" aria-label="例句和读音说明"><span>i</span></button><div class="word hz" id="cWord"></div><div class="py hide" id="cPy"></div><div class="mean" id="cMean"></div>`;
@@ -848,8 +864,43 @@ function openInfo(){if(!cur||!(CH||EX))return;const w=cur[0],cs=[...w],CHD=CH||{
   
   $("iBody").innerHTML=h;$("iX").onclick=()=>$("dInfo").close();$("dInfo").showModal();$("dInfo").scrollTop=0}
 $("card").addEventListener("click",e=>{if(e.target.closest("#bInfo")){e.stopPropagation();openInfo()}},true);
+
+/* ---------- tone-mark reading guide ---------- */
+const TG=[ // mark, name, contour points (pitch 1-5 over time), pitch note, mandarin hint, example
+  ["a","中平调 สามัญ","M4 21 L60 21","不标符号。平稳，中等高度","像普通话一声，但放低一点",["กา","kaa","乌鸦"]],
+  ["à","低调 เอก","M4 28 L60 32","符号往下 ` → 低而平","像三声的前半段（半三声），压低不升",["ข่า","khàa","南姜"]],
+  ["â","降调 โท","M4 14 Q26 4 60 34","山形 ^ → 先高后降","像普通话四声",["ข้า","khâa","我（古）"]],
+  ["á","高调 ตรี","M4 12 Q36 10 60 5","符号往上 ´ → 高，尾巴略上扬","像二声的后半段，整体偏高",["ค้า","kháa","做买卖"]],
+  ["ǎ","升调 จัตวา","M4 26 Q24 36 60 10","碗形 ˇ → 先低再升","像普通话三声（214），从低处升上去",["ขา","khǎa","腿"]]];
+const say=w=>`<button class="say" data-say="${esc(w)}" aria-label="听">🔊</button>`;
+function openTone(){
+  let h=`<div class="tg"><div class="ih"><h2>怎么看读音的声调</h2><button class="x" id="iX" aria-label="关闭">✕</button></div>
+  <p>泰语有 <b>5 个声调</b>。读音里的声调符号标在每个音节的<b>第一个元音字母</b>上，符号的形状就是音高的走向。</p>
+  ${TG.map(([m,n,d,a,b,x])=>`<div class="trow"><span class="mk">${m}</span><svg viewBox="0 0 64 40" aria-hidden="true"><line x1="0" y1="4" x2="64" y2="4"/><line x1="0" y1="36" x2="64" y2="36"/><path d="${d}"/></svg>
+    <div class="tn"><b>${n.split(" ")[0]}</b> <span class="hz">${n.split(" ")[1]}</span><small>${a}</small><small>${b}</small><span class="hz">${x[0]}</span> ${x[1]} · ${x[2]}</div>${say(x[0])}</div>`).join("")}
+  <p class="note">点 🔊 听例词：kaa · khàa · khâa · kháa · khǎa 只有声调不同。</p>
+  <h3>读一读</h3>
+  ${[["เริ่มต้น","rə̂əm-tôn","开始","“-” 把两个音节分开；两个都是 ^ → 都读降调"],["แต่","tɛ̀ɛ","但是","` → 低调；ɛɛ 双写 = 长元音，拖长一点"],["ไม่","mây","不","^ 降调"],["ไหม","máy","吗","´ 高调"],["ใหม่","mày","新","` 低调 —— 三个词只差声调，意思完全不同"]]
+    .map(([t,r,m,n])=>`<div class="xw"><span class="hz">${t}</span><div><b>${r}</b> · ${m}<br><span class="note">${n}</span></div>${say(t)}</div>`).join("")}
+  <h3>其他符号</h3>
+  <table class="sym"><tbody>
+  <tr><td>aa ii</td><td>元音双写 = 长元音（拖长）；单写 = 短元音</td></tr>
+  <tr><td>ɛ</td><td>比 e 张大嘴，像英语 bad 的 a　<span class="hz">แต่</span> tɛ̀ɛ</td></tr>
+  <tr><td>ə</td><td>像拼音 e（饿）　<span class="hz">เงิน</span> ŋən</td></tr>
+  <tr><td>ɔ</td><td>像拼音 o（哦），嘴更开更圆　<span class="hz">สอง</span> sɔ̌ɔŋ</td></tr>
+  <tr><td>ʉ</td><td>嘴角向两边展开（像 i），舌头往后发 u　<span class="hz">มือ</span> mʉʉ</td></tr>
+  <tr><td>ŋ</td><td>= ng，也能放在词首　<span class="hz">เงิน</span> ŋən</td></tr>
+  <tr><td>ʔ</td><td>元音前轻轻一顿（喉塞音）　<span class="hz">อะไร</span> ʔà-ray</td></tr>
+  <tr><td>p t k</td><td>不送气，像拼音 b d g　<span class="hz">ตา</span> taa</td></tr>
+  <tr><td>ph th kh</td><td>送气，像拼音 p t k（th 不是英语的 th）　<span class="hz">พ่อ</span> phɔ̂ɔ</td></tr>
+  <tr><td>b d</td><td>真正的浊音，声带先振动（拼音没有）　<span class="hz">ดี</span> dii</td></tr>
+  <tr><td>c ch</td><td>c 像拼音 j，ch 像拼音 q　<span class="hz">จาน</span> caan · <span class="hz">ชา</span> chaa</td></tr>
+  </tbody></table>
+  <button class="go" data-mode="tone">去声调练习 🎵</button></div>`;
+  $("iBody").innerHTML=h;$("iX").onclick=()=>$("dInfo").close();$("dInfo").showModal();$("dInfo").scrollTop=0}
+$("stepL").addEventListener("click",e=>{if(e.target.closest("[data-tg]"))openTone()});
 $("dInfo").addEventListener("click",e=>{if(e.target===$("dInfo")){$("dInfo").close();return}const t=e.target.closest("button");if(!t)return;
-  if(t.classList.contains("pyt")){t.textContent=t.classList.toggle("on")?t.dataset.py:"读音";return}if(t.dataset.say)speak(t.dataset.say,.85)});
+  if(t.classList.contains("pyt")){t.textContent=t.classList.toggle("on")?t.dataset.py:"读音";return}if(t.dataset.say)speak(t.dataset.say,.85);if(t.dataset.mode){$("dInfo").close();setMode(t.dataset.mode)}});
 
 /* ---------- everyday phrases (常用语) ---------- */
 let PH=null,pv={v:"list"},pq=null;
@@ -917,6 +968,7 @@ function hubRender(){
     <div class="srs"><div><b>${due}</b><small>今天需复习</small></div><div><b>${tom}</b><small>明天</small></div><div><b>${wk}</b><small>7 天内</small></div></div>
     <button class="go" data-mode="review" ${due?"":"disabled"}>${due?`开始复习 ${due} 个词`:"今天没有需要复习的词"}</button>
     <p class="note">已掌握的词会在 1, 3, 7, 14, 30, 60 和 120 天后回来复习。答对则间隔变长，答错则该词回到待学习</p></section>`;
+  h+=`<section class="hb"><div class="hh"><h2>读音符号入门</h2><span>à â á ǎ · ɛ ə ɔ ʉ</span></div><p class="note">看懂读音里的 5 个声调符号和特殊字母，附例词发音</p><button class="go alt" data-tg="1">怎么看声调？</button></section>`;
   h+=`<section class="hb"><div class="hh"><h2>练习模式</h2><span>使用已选级别: ${P.lv.map(n=>n+"级").join("、")}</span></div><div class="mgrid">
     <button data-mode="rev"><span class="mic">🔁</span><b>反向</b><small>看中文意思，选泰语词</small></button>
     <button data-mode="listen"><span class="mic">🎧</span><b>听音选词</b><small>只听声音，不显示文字</small></button>
@@ -931,6 +983,7 @@ function hubRender(){
   $("hv").innerHTML=h;if(me&&P.lb)boardLoad()}
 $("hv").onclick=e=>{const t=e.target.closest("button");if(!t)return;
   if(t.classList.contains("pyt")){t.textContent=t.classList.toggle("on")?t.dataset.py:"读音";return}
+  if(t.dataset.tg){openTone();return}
   if(t.dataset.goal){P.goal=+t.dataset.goal;queueSave();renderToday();hubRender();return}
   if(t.dataset.mode){setMode(t.dataset.mode);return}
   if(t.dataset.lb==="login"){$("bAcc").click();return}
