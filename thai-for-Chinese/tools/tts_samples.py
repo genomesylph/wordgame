@@ -66,7 +66,10 @@ def main():
                     kw = {"filename": wav}
                     if speaker:
                         kw["speaker_idx"] = speaker
-                    tts.tts(text, **kw)
+                    try:
+                        tts.tts(text, **kw)
+                    except KeyError:  # some models have no symbol for punctuation such as ","
+                        tts.tts(text.replace(",", " ").replace("  ", " "), **kw)
                     to_mp3(wav, os.path.join(folder, f"{i}.mp3"))
             report["voices"].append({"id": vid, "label": label, "model": model, "speaker": speaker,
                                      "seconds": round(time.time() - start, 1)})

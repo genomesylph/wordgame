@@ -27,7 +27,8 @@ jobs:
           sudo apt-get install -y -q espeak-ng || true
           python -m pip install -q --upgrade pip
           pip install -q "pythaitts[vachana,vachanatts]" || pip install -q pythaitts
-          pip install -q soundfile onnxruntime || true
+          pip install -q soundfile onnxruntime requests || true
+          pip install -q coqui-tts || echo "coqui-tts (KhanomTan) could not be installed"
           pip list 2>/dev/null | grep -i -E "pythaitts|torch|onnx|vachana|kokoro|coqui|tts" || true
       - name: Make samples
         run: python thai-for-Chinese/tools/tts_samples.py
