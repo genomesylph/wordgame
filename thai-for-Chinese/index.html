@@ -299,9 +299,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <p id="setInfo"></p>
   <hr>
   <b>发音</b>
-  <p>声音听不清时，换一个泰语声音或调慢速度。名字带 Google、Natural、Premium 的声音通常更清楚</p>
-  <select id="vSel" class="tin" aria-label="泰语声音"></select>
-  <div class="row" id="vRate"><button class="btn" data-r=".55">很慢</button><button class="btn" data-r=".7">慢</button><button class="btn" data-r=".85">正常</button><button class="btn red" id="vTry">🔊 试听</button></div>
+  <p id="vNote"></p>
+  <div class="row" id="vKind"><button class="btn" data-k="f">👩 女声</button><button class="btn" data-k="m">👨 男声</button><button class="btn" data-k="dev">📱 本机声音</button></div>
+  <select id="vSel" class="tin" aria-label="本机泰语声音"></select>
+  <p>速度</p>
+  <div class="row" id="vRate"><button class="btn" data-r=".55">很慢</button><button class="btn" data-r=".7">慢</button><button class="btn" data-r=".85">正常</button><button class="btn" id="vTry">🔊 试听</button></div>
   <hr>
   <b>备份进度</b>
   <p>复制此代码到另一台设备即可继续学习</p>
@@ -795,15 +797,32 @@ const vScore=v=>(/google/i.test(v.name)?4:0)+(/natural|neural|premium|enhanced|o
 function zhVoice(){if(ZV)return ZV;const vs=thVoices();let pick="";try{pick=localStorage.getItem("th-voice")||""}catch(e){}
   ZV=vs.find(v=>v.voiceURI===pick)||vs.sort((a,b)=>vScore(b)-vScore(a))[0]||null;return ZV}
 const vRate=()=>{try{return +(localStorage.getItem("th-rate")||0)||0}catch(e){return 0}};
-function voiceUI(){const vs=thVoices(),cur=zhVoice();
+function voiceUI(){const vs=thVoices(),cur=zhVoice(),k=vKind();
+  for(const b of $("vKind").querySelectorAll("[data-k]")){b.classList.toggle("red",b.dataset.k===k);if(b.dataset.k!=="dev")b.disabled=!AV}
+  $("vNote").textContent=AV?"女声、男声是 Google 高质量录音，每台设备听到的都一样。本机声音用的是这台设备自带的泰语声音":"高质量录音还没生成，现在用本机声音。声音不清楚时可以换一个本机声音或调慢速度";
+  $("vSel").style.display=k==="dev"?"":"none";
   $("vSel").innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.voiceURI)}"${cur&&v.voiceURI===cur.voiceURI?" selected":""}>${esc(v.name)}${v.localService===false?" · 在线":""}</option>`).join(""):`<option>这台设备没有泰语声音</option>`;
   $("vSel").disabled=!vs.length;const r=vRate()||.7;
   for(const b of $("vRate").querySelectorAll("[data-r]"))b.classList.toggle("red",+b.dataset.r===r)}
 $("vSel").onchange=()=>{try{localStorage.setItem("th-voice",$("vSel").value)}catch(e){}ZV=null;speak("สวัสดีครับ")};
+$("vKind").onclick=e=>{const b=e.target.closest("[data-k]");if(!b||b.disabled)return;try{localStorage.setItem("th-vk",b.dataset.k)}catch(e){}voiceUI();speak("สวัสดีครับ")};
 $("vRate").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="vTry"){speak("กา ข่า ข้า ค้า ขา");return}
   try{localStorage.setItem("th-rate",b.dataset.r)}catch(e){}voiceUI();speak("กอ, ไก่")};
 try{speechSynthesis.addEventListener("voiceschanged",()=>{ZV=null;zhVoice()})}catch(e){}
-function speak(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang="th-TH";const v=zhVoice();if(v)u.voice=v;u.rate=vRate()||Math.min(rate||.7,.7);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("此浏览器无法朗读")}}
+function ttsSpeak(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang="th-TH";const v=zhVoice();if(v)u.voice=v;u.rate=vRate()||Math.min(rate||.7,.7);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("此浏览器无法朗读")}}
+/* Google Chirp 3: HD recordings made ahead of time (tools/make_audio.py); file name = cyrb53(text). Missing file → device voice */
+const cyrb53=(s,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+let AV=null,aTok=0;const aEl=new Audio();aEl.preload="auto";
+fetch("audio/voices.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.voices&&Object.keys(d.voices).length)AV=d}).catch(()=>{});
+function vKind(){let k="";try{k=localStorage.getItem("th-vk")||""}catch(e){}if(k==="dev"||!AV)return"dev";return AV.voices[k]?k:AV.voices.f?"f":"m"}
+function speak(t,rate){t=String(t).trim();const k=vKind();if(k==="dev")return ttsSpeak(t,rate);
+  try{speechSynthesis.cancel()}catch(e){}
+  const tok=++aTok;let fell=false;const fall=()=>{if(tok===aTok&&!fell){fell=true;ttsSpeak(t,rate)}};
+  aEl.onerror=fall;aEl.pause();aEl.src="audio/"+k+"/"+cyrb53(t)+".mp3";
+  const r=Math.min(1,(vRate()||.7)+.15);aEl.defaultPlaybackRate=r;aEl.playbackRate=r;
+  const pr=aEl.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name!=="NotAllowedError"&&e.name!=="AbortError")fall()})}
 
 let step="py",pyOk=false;
 const STEPL={py:"1/2 · 听音选读音（点 🔊 听，再选）",mean:"2/2 · 选择意思",rev:"选出意思相符的泰语词",listen:"听音选词（点 🔊 可重听）",tone:"听音选声调（点 🔊 可重听）",cons:"哪个声音是这个辅音的名字？",write:""};

@@ -1,0 +1,33 @@
+# Makes the Google (Chirp 3: HD) recordings for the Thai for Chinese site.
+# Run it from the Actions tab: "Thai audio (Google TTS)" > Run workflow.
+# Needs the repository secret GOOGLE_TTS_KEY. Only files that are missing are made, so running it again is cheap.
+name: Thai audio (Google TTS)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: thai-audio
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Make recordings
+        env:
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+        run: python thai-for-Chinese/tools/make_audio.py
+      - name: Save recordings to the repository
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add thai-for-Chinese/audio
+          git diff --cached --quiet && { echo "Nothing new"; exit 0; }
+          git commit -q -m "Thai audio: add Google recordings"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}"
+          git push -q origin "HEAD:${GITHUB_REF_NAME}"
