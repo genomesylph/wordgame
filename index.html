@@ -57,6 +57,11 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-t
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #kb{position:sticky;bottom:0;background:rgba(251,250,252,.95);backdrop-filter:blur(6px);padding:10px 6px 12px}
 .kr{display:flex;justify-content:center;gap:5px;margin:0 auto 6px;max-width:560px}
+/* board status strip above the keyboard (2+ boards): one chip per word, ✓ when solved */
+.kst{display:flex;justify-content:center;gap:5px;margin:0 auto 8px;max-width:560px}
+.kst button{flex:0 1 52px;height:28px;border:1.5px dashed var(--edge);border-radius:999px;background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:600;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.kst button.ok{border:0;background:var(--ok);color:var(--okInk)}
+.kst button.miss{border:0;background:var(--no);color:var(--noInk)}
 .k{position:relative;flex:1;height:52px;border:0;border-radius:10px;background:var(--key);color:var(--ink);font-weight:500;font-size:17px;overflow:hidden;padding:0}
 .k:hover{background:#e9e6f1}
 .k.w{flex:1.6;font-size:14px;background:var(--lavSoft);color:var(--lavInk)}
@@ -181,6 +186,7 @@ h1 a{color:inherit;text-decoration:none}
   <h2 data-i18n="shH">แชร์เป็นรูปภาพ</h2>
   <img id="shImg" alt="รูปผลการเล่น แสดงคำที่ทายและสีของแต่ละช่อง" data-i18n-alt="shAlt" style="display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0 10px;background:#f6f3fb;-webkit-touch-callout:default;user-select:auto">
   <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="shAns" checked style="width:20px;min-height:20px;accent-color:#b8a9ec"><span data-i18n="shAns">แสดงคำตอบในรูป (เอาออกถ้าไม่อยากสปอยล์เพื่อน)</span></label>
+  <label style="display:flex;gap:8px;align-items:center;margin:-4px 0 12px"><input type="checkbox" id="shHide" style="width:20px;min-height:20px;accent-color:#b8a9ec"><span data-i18n="shHide">ซ่อนตัวอักษร เห็นแค่สี</span></label>
   <div class="out" id="iab" hidden style="margin:0 0 12px">
     <b data-i18n="iabB">แอปนี้ไม่ให้บันทึกรูป</b>
     <p class="small" style="margin:4px 0 8px" id="iabHow"></p>
@@ -250,7 +256,7 @@ kEnter:"ส่ง",kDel:"ลบ",win:"เยี่ยมมาก ทายถ�
 rImg:"แชร์เป็นรูปภาพ",rShare:"คัดลอกผลเป็นข้อความ",rNew:"เล่นแบบสุ่มอีกรอบ",
 shareHead:(n,s)=>`ทายศัพท์ ${n} กระดาน ${s}`,tagFriend:"(ปริศนาเพื่อน)",tagPrac:"(ฝึก)",
 copiedRes:"คัดลอกผลลัพธ์แล้ว",copiedLinkSend:"คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย",copiedCode:"คัดลอกรหัสแล้ว",copiedLink:"คัดลอกลิงก์แล้ว",
-imgSub:(n,l)=>`${n} กระดาน · ${l}`,imgWon:(a,b)=>`ทายถูกครบใน ${a}/${b} ครั้ง`,imgGot:(a,b)=>`ทายถูก ${a}/${b} กระดาน`,imgAns:"คำตอบ: ",
+imgSub:(n,l)=>`${n} กระดาน · ${l}`,imgWon:(a,b)=>`ทายถูกครบใน ${a}/${b} ครั้ง`,imgGot:(a,b)=>`ทายถูก ${a}/${b} กระดาน`,imgAns:"คำตอบ: ",shHide:"ซ่อนตัวอักษร เห็นแค่สี",kstB:b=>`คำที่ ${b}`,kstOk:(b,r)=>`คำที่ ${b} เสร็จแล้ว (ครั้งที่ ${r})`,kstLeft:b=>`คำที่ ${b} ยังไม่เสร็จ`,
 lDaily:d=>"ประจำวัน "+d,lSame:n=>"โจทย์เดียวกับที่ "+n+" เล่น",lFriendSame:"โจทย์จากเพื่อน",lFrom:n=>"ปริศนาจาก "+n,lFriend:"ปริศนาจากเพื่อน",lPrac:"ฝึกเล่น",
 iabAndroid:'กดปุ่มด้านล่างเพื่อเปิดใน Chrome แล้วบันทึกรูปได้ทันที หรือกด ⋮ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์"',
 iabIos:'แตะ ⋯ มุมขวาบน (หรือมุมขวาล่าง) แล้วเลือก "เปิดในเบราว์เซอร์ภายนอก" หรือ "Open in Safari" ผลการเล่นนี้จะติดไปด้วย แล้วกดบันทึกรูปใน Safari ได้เลย',
@@ -286,7 +292,7 @@ kEnter:"Enter",kDel:"Del",win:"Brilliant! All solved",lose:"Out of guesses",used
 rImg:"Share as image",rShare:"Copy result as text",rNew:"Play a random round",
 shareHead:(n,s)=>`Word Guess ${n} board${n>1?"s":""} ${s}`,tagFriend:"(friend's puzzle)",tagPrac:"(practice)",
 copiedRes:"Result copied",copiedLinkSend:"Link copied. Send it to your friend!",copiedCode:"Code copied",copiedLink:"Link copied",
-imgSub:(n,l)=>`${n} board${n>1?"s":""} · ${l}`,imgWon:(a,b)=>`All solved in ${a}/${b} guesses`,imgGot:(a,b)=>`Solved ${a}/${b} boards`,imgAns:"Answers: ",
+imgSub:(n,l)=>`${n} board${n>1?"s":""} · ${l}`,imgWon:(a,b)=>`All solved in ${a}/${b} guesses`,imgGot:(a,b)=>`Solved ${a}/${b} boards`,imgAns:"Answers: ",shHide:"Hide letters, show colours only",kstB:b=>`Word ${b}`,kstOk:(b,r)=>`Word ${b} solved (guess ${r})`,kstLeft:b=>`Word ${b} not solved yet`,
 lDaily:d=>"Daily "+d,lSame:n=>"Same puzzle "+n+" played",lFriendSame:"Puzzle from a friend",lFrom:n=>"Puzzle from "+n,lFriend:"Puzzle from a friend",lPrac:"Practice",
 iabAndroid:'Tap the button below to open in Chrome and save the image, or tap ⋮ at the top right and choose "Open in browser".',
 iabIos:'Tap ⋯ at the top right (or bottom right) and choose "Open in external browser" or "Open in Safari". Your result comes along, then save the image in Safari.',
@@ -353,8 +359,12 @@ function render(){const done=over();
 const ROWS=["QWERTYUIOP","ASDFGHJKL","-ZXCVBNM+"];
 function letterState(b,ch){const sa=solvedAt(b);if(sa>=0)return"sv";let best="";const rank={no:1,near:2,ok:3};
  G.guesses.forEach(g=>{const sc=score(g,G.words[b]);[...g].forEach((c,i)=>{if(c===ch&&(!best||rank[sc[i]]>rank[best]))best=sc[i]})});return best}
+function kbStatus(){const n=G.words.length;if(n<2)return"";const done=over();
+ return`<div class="kst">${G.words.map((w,b)=>{const s=solvedAt(b),cls=s>=0?"ok":done?"miss":"";
+  const lab=s>=0?T("kstOk",b+1,s+1):T("kstLeft",b+1);
+  return`<button type="button" class="${cls}" data-bd="${b}" aria-label="${lab}" title="${lab}">${s>=0?"✓":""}${b+1}</button>`}).join("")}</div>`}
 function renderKb(){const n=G.words.length,cols=n===1?1:n===2?2:n===4?2:4;
- $("kb").innerHTML=ROWS.map(r=>`<div class="kr">${[...r].map(ch=>{
+ $("kb").innerHTML=kbStatus()+ROWS.map(r=>`<div class="kr">${[...r].map(ch=>{
   if(ch==="+")return`<button class="k w" data-key="Enter">${T("kEnter")}</button>`;if(ch==="-")return`<button class="k w" data-key="Backspace">${T("kDel")}</button>`;
   const st=G.words.map((w,b)=>letterState(b,ch));const solid=n===1&&st[0]&&st[0]!=="no";
   const gone=st.every(s=>s==="no"||s==="sv")&&st.includes("no");
@@ -382,7 +392,7 @@ $("sBy").oninput=buildSend;
 $("sCopyL").onclick=()=>copy($("sLink").value,T("copiedLinkSend"));
 $("sCopyC").onclick=()=>copy($("sCode").value,T("copiedCode"));
 $("sLink").onfocus=$("sCode").onfocus=e=>e.target.select();
-async function drawImg(showAns){
+async function drawImg(showAns,hideTxt){
  const FAM='"IBM Plex Sans Thai"';try{await Promise.all([document.fonts.load(`600 32px ${FAM}`),document.fonts.load(`400 16px ${FAM}`),document.fonts.load(`500 16px ${FAM}`)])}catch(e){}
  const n=G.words.length,cols=n===1?1:n===2?2:n===4?2:4,t=n<=2?52:n===4?42:32,gap=Math.round(t*.12),bgap=Math.round(t*.7),pad=40;
  const rowsOf=b=>{const s=solvedAt(b);return s>=0?s+1:G.guesses.length};
@@ -409,12 +419,12 @@ async function drawImg(showAns){
   for(let r=0;r<rowsOf(b);r++){const g=G.guesses[r],sc=score(g,w);
    for(let i=0;i<G.len;i++){const tx=bx+i*(t+gap),ty=by+r*(t+gap);
     x.fillStyle=COL[sc[i]];rr(tx,ty,t,t,t*.22);x.fill();
-    x.fillStyle=INK[sc[i]];x.font=F(600,Math.round(t*.5));x.textBaseline="middle";x.fillText(g[i],tx+t/2,ty+t/2+1);x.textBaseline="alphabetic"}}
+    if(!hideTxt){x.fillStyle=INK[sc[i]];x.font=F(600,Math.round(t*.5));x.textBaseline="middle";x.fillText(g[i],tx+t/2,ty+t/2+1);x.textBaseline="alphabetic"}}}
   if(s<0&&!rowsOf(b)){x.fillStyle="#9894a8";x.font=F(400,14);x.fillText("—",bx+bw/2,by+t/2)}});
  if(showAns){x.font=F(500,18);x.fillStyle="#5b4b9e";x.fillText(T("imgAns")+G.words.join(" · "),W/2,headH+gridH+48)}
  x.font=F(400,14);x.fillStyle="#9894a8";x.fillText(SITE,W/2,H-28);
  return new Promise(res=>cv.toBlob(bl=>res({bl,url:cv.toDataURL("image/png")}),"image/png"))}
-async function refreshImg(){$("shImg").style.opacity=.4;const r=await drawImg($("shAns").checked);imgBlob=r.bl;$("shImg").src=r.url;$("shImg").style.opacity=1}
+async function refreshImg(){$("shImg").style.opacity=.4;const r=await drawImg($("shAns").checked,$("shHide").checked);imgBlob=r.bl;$("shImg").src=r.url;$("shImg").style.opacity=1}
 function gameLabel(){if(G.meta.l)return G.meta.l;return G.src==="daily"?T("lDaily",today()):G.src==="custom"?(G.meta.r?(G.meta.n?T("lSame",G.meta.n):T("lFriendSame")):G.meta.n?T("lFrom",G.meta.n):T("lFriend")):T("lPrac")}
 /* in-app browsers (Messenger, Facebook, LINE, IG...) block downloads, clipboard images and long-press save */
 const UA=navigator.userAgent||"",IN_APP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|KAKAOTALK|TikTok|musical_ly/i.test(UA),ANDROID=/Android/i.test(UA);
@@ -431,6 +441,7 @@ function openShareImg(){
 $("iabCopy").onclick=()=>{const i=$("iabLink");i.focus();i.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(()=>toast(T("iabCopied")),()=>toast(ok?T("copiedLink"):T("holdCopy")));else toast(ok?T("copiedLink"):T("holdCopy"))};
 $("shAns").onchange=refreshImg;
+$("shHide").checked=!!store.get("tsd-hideTxt");$("shHide").onchange=()=>{store.set("tsd-hideTxt",$("shHide").checked);refreshImg()};
 $("shNative").onclick=()=>{if(!imgBlob)return;navigator.share({files:[new File([imgBlob],"tayasap.png",{type:"image/png"})],text:shareText()}).catch(()=>{})};
 /* save: claude.ai viewer -> downloads capability; normal site -> share sheet on phones, else link download */
 let DL=null;try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
@@ -465,7 +476,8 @@ function press(k){if(!G||over()||document.querySelector("dialog[open]"))return;
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,select,dialog"))return;
  const c=e.code||"",k=c==="Enter"||c==="NumpadEnter"||e.key==="Enter"?"Enter":c==="Backspace"||e.key==="Backspace"?"Backspace":/^Key[A-Z]$/.test(c)?c.slice(3):/^[a-z]$/i.test(e.key)?e.key.toUpperCase():"";
  if(k){e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();press(k)}});
-$("kb").addEventListener("click",e=>{const b=e.target.closest("[data-key]");if(b){press(b.dataset.key);b.blur()}});
+$("kb").addEventListener("click",e=>{const c=e.target.closest("[data-bd]");if(c){const d=document.querySelectorAll("#boards .bd")[+c.dataset.bd];if(d)d.scrollIntoView({behavior:"smooth",block:"center"});c.blur();return}
+ const b=e.target.closest("[data-key]");if(b){press(b.dataset.key);b.blur()}});
 $("segKind").onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;clearHash();startStd()};
 $("segN").onclick=e=>{const b=e.target.closest("button");if(!b)return;N=+b.dataset.n;if(G.src==="custom")kind="daily";clearHash();startStd()};
 
