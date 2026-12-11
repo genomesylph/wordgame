@@ -424,7 +424,7 @@ async function drawImg(showAns,hideTxt){
  if(showAns){x.font=F(500,18);x.fillStyle="#5b4b9e";x.fillText(T("imgAns")+G.words.join(" · "),W/2,headH+gridH+48)}
  x.font=F(400,14);x.fillStyle="#9894a8";x.fillText(SITE,W/2,H-28);
  return new Promise(res=>cv.toBlob(bl=>res({bl,url:cv.toDataURL("image/png")}),"image/png"))}
-async function refreshImg(){$("shImg").style.opacity=.4;const r=await drawImg($("shAns").checked,$("shHide").checked);imgBlob=r.bl;$("shImg").src=r.url;$("shImg").style.opacity=1}
+async function refreshImg(){$("shImg").style.opacity=.4;const h=$("shHide").checked,r=await drawImg($("shAns").checked&&!h,h);imgBlob=r.bl;$("shImg").src=r.url;$("shImg").style.opacity=1}
 function gameLabel(){if(G.meta.l)return G.meta.l;return G.src==="daily"?T("lDaily",today()):G.src==="custom"?(G.meta.r?(G.meta.n?T("lSame",G.meta.n):T("lFriendSame")):G.meta.n?T("lFrom",G.meta.n):T("lFriend")):T("lPrac")}
 /* in-app browsers (Messenger, Facebook, LINE, IG...) block downloads, clipboard images and long-press save */
 const UA=navigator.userAgent||"",IN_APP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|KAKAOTALK|TikTok|musical_ly/i.test(UA),ANDROID=/Android/i.test(UA);
@@ -440,8 +440,10 @@ function openShareImg(){
  $("dShare").showModal();refreshImg()}
 $("iabCopy").onclick=()=>{const i=$("iabLink");i.focus();i.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(()=>toast(T("iabCopied")),()=>toast(ok?T("copiedLink"):T("holdCopy")));else toast(ok?T("copiedLink"):T("holdCopy"))};
-$("shAns").onchange=refreshImg;
-$("shHide").checked=!!store.get("tsd-hideTxt");$("shHide").onchange=()=>{store.set("tsd-hideTxt",$("shHide").checked);refreshImg()};
+/* hiding letters also hides the answers line: the answer checkbox is greyed out and unticked while letters are hidden */
+let ansPref=true;function syncHide(){const h=$("shHide").checked,a=$("shAns");if(h){if(!a.disabled)ansPref=a.checked;a.checked=false;a.disabled=true}else{if(a.disabled)a.checked=ansPref;a.disabled=false}a.parentElement.style.opacity=h?.45:1}
+$("shAns").onchange=()=>{ansPref=$("shAns").checked;refreshImg()};
+$("shHide").checked=!!store.get("tsd-hideTxt");syncHide();$("shHide").onchange=()=>{store.set("tsd-hideTxt",$("shHide").checked);syncHide();refreshImg()};
 $("shNative").onclick=()=>{if(!imgBlob)return;navigator.share({files:[new File([imgBlob],"tayasap.png",{type:"image/png"})],text:shareText()}).catch(()=>{})};
 /* save: claude.ai viewer -> downloads capability; normal site -> share sheet on phones, else link download */
 let DL=null;try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
