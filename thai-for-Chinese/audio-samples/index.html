@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เทียบเสียงภาษาไทย · Thai Learning</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1a1a1a;--mute:#6f6c66;--line:#e4e1db;--seal:#c8102e;--soft:#fbe7ea;--chip:#efede8}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#1c1c1c;--ink:#ecebe7;--mute:#a3a09a;--line:#2e2d2a;--seal:#ff5a5f;--soft:#3a1c20;--chip:#262523}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Sarabun","Noto Sans SC",system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:22px;margin:4px 0}
+p{color:var(--mute);margin:4px 0 12px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.tx{text-align:left;font-size:18px;white-space:nowrap;position:sticky;left:0;background:var(--card)}
+button{border:0;border-radius:999px;background:var(--soft);color:var(--seal);width:40px;height:40px;font-size:17px;cursor:pointer}
+button.on{background:var(--seal);color:#fff}
+.err{color:var(--mute);font-size:12px}
+.note{font-size:13px;margin-top:12px}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>เทียบเสียงภาษาไทย</h1>
+<p>กด 🔊 ฟังแต่ละเสียงแล้วเลือกตัวที่ชัดที่สุด โดยเฉพาะ<b>วรรณยุกต์</b> (แถวบนสุด) · คอลัมน์ขวาสุดคือเสียงของเครื่องที่เว็บใช้อยู่ตอนนี้</p>
+<div id="box" class="empty">กำลังโหลด…</div>
+<p class="note" id="note"></p>
+</main>
+<script>
+const box=document.getElementById("box"),note=document.getElementById("note");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const audio=new Audio();let cur=null;
+function play(btn,src,text){if(cur)cur.classList.remove("on");cur=btn;btn.classList.add("on");
+  try{speechSynthesis.cancel()}catch(e){}
+  if(src){audio.src=src;audio.play().catch(()=>{});audio.onended=()=>btn.classList.remove("on")}
+  else{try{const u=new SpeechSynthesisUtterance(text);u.lang="th-TH";const v=speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang));if(v)u.voice=v;u.rate=.8;u.onend=()=>btn.classList.remove("on");speechSynthesis.speak(u)}catch(e){}}}
+fetch("samples.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+  if(!d.voices.length){box.textContent="ยังไม่มีเสียงที่สร้างสำเร็จ";return}
+  let h=`<table><thead><tr><th></th>${d.voices.map(v=>`<th>${esc(v.label)}</th>`).join("")}<th>เสียงของเครื่อง</th></tr></thead><tbody>`;
+  d.texts.forEach((t,i)=>{h+=`<tr><td class="tx">${esc(t)}</td>${d.voices.map(v=>`<td><button data-src="${v.id}/${i}.mp3" data-t="${esc(t)}" aria-label="ฟัง">🔊</button></td>`).join("")}<td><button data-t="${esc(t)}" aria-label="ฟัง">🔊</button></td></tr>`});
+  box.className="wrap";box.innerHTML=h+"</tbody></table>";
+  const errs=Object.entries(d.errors||{});
+  note.innerHTML=`สร้างเมื่อ ${esc(d.made)}`+(errs.length?` · ใช้ไม่ได้: ${errs.map(([k])=>esc(k)).join(", ")}`:"");
+}).catch(()=>{box.textContent="ยังไม่มีเสียงตัวอย่าง (กำลังสร้างอยู่ ลองรีเฟรชอีกครั้งในไม่กี่นาที)"});
+box.addEventListener("click",e=>{const b=e.target.closest("button");if(b)play(b,b.dataset.src,b.dataset.t)});
+</script>
+</body>
+</html>

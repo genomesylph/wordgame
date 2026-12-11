@@ -1,0 +1,43 @@
+# Listening samples from open-source Thai voices (PyThaiTTS), shown at thai-for-Chinese/audio-samples/
+# Runs when the sample script changes, or by hand from the Actions tab.
+name: Thai voice samples
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - thai-for-Chinese/tools/tts_samples.py
+      - .github/workflows/thai-tts-samples.yml
+permissions:
+  contents: write
+concurrency:
+  group: thai-tts-samples
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          sudo apt-get install -y -q espeak-ng || true
+          python -m pip install -q --upgrade pip
+          pip install -q "pythaitts[vachana,vachanatts]" || pip install -q pythaitts
+          pip install -q soundfile onnxruntime || true
+          pip list 2>/dev/null | grep -i -E "pythaitts|torch|onnx|vachana|kokoro|coqui|tts" || true
+      - name: Make samples
+        run: python thai-for-Chinese/tools/tts_samples.py
+      - name: Save samples to the repository
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add thai-for-Chinese/audio-samples
+          git diff --cached --quiet && { echo "Nothing new"; exit 0; }
+          git commit -q -m "Thai voice samples"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}"
+          git push -q origin "HEAD:${GITHUB_REF_NAME}"
