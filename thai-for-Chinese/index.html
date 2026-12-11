@@ -298,6 +298,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <h2>设置与进度</h2>
   <p id="setInfo"></p>
   <hr>
+  <b>发音</b>
+  <p>声音听不清时，换一个泰语声音或调慢速度。名字带 Google、Natural、Premium 的声音通常更清楚</p>
+  <select id="vSel" class="tin" aria-label="泰语声音"></select>
+  <div class="row" id="vRate"><button class="btn" data-r=".55">很慢</button><button class="btn" data-r=".7">慢</button><button class="btn" data-r=".85">正常</button><button class="btn red" id="vTry">🔊 试听</button></div>
+  <hr>
   <b>备份进度</b>
   <p>复制此代码到另一台设备即可继续学习</p>
   <textarea id="bkOut" readonly></textarea>
@@ -654,7 +659,7 @@ const BL=[
   <div class="trick"><span class="lab">少数例外</span>口语里有些常用词不按规则，比如 <span class="hz">ไหม</span>（吗）读${tn(3)}，<span class="hz">ฉัน</span>（我）常读${tn(3)}。</div>`}}];
 const BQ=[{id:"qr",ic:"🔊",t:"看字选读音",d:"看泰文，从 4 个相近的声音里选对的"},{id:"qt",ic:"🎵",t:"看字判断声调",d:"用规则判断单音节词的声调"},{id:"qc",ic:"ก",t:"辅音类别",d:"这个辅音是中、高还是低？"}];
 function bList(){const done=BL.filter(x=>bg(x.id)).length;
-  $("bv").innerHTML=`<div class="phead"><h2>读泰文入门</h2><p>零基础从这里开始：按顺序学这 5 课，就能自己拼读泰文。每个例子都能点 🔊 听。</p></div>
+  $("bv").innerHTML=`<div class="phead"><h2>读泰文入门</h2><p>零基础从这里开始：按顺序学这 5 课，就能自己拼读泰文。每个例子都能点 🔊 听。</p><p class="note">声音不清楚？在 ☰ 菜单 › 设置与进度 里可以换泰语声音、调慢速度。</p></div>
   <div class="gsum"><span>已学 ${done} / ${BL.length} 课</span><span>学完做练习检验一下</span></div>
   <div class="path">${BL.map((x,i)=>`<button class="st ${bg(x.id)?"done":"open"}" data-bl="${x.id}"><span class="no">${bg(x.id)?"✓":i+1}</span><span class="tx">${esc(x.t)}<small>${esc(x.d)}</small></span></button>`).join("")}</div>
   <div class="lvh"><h2>练习</h2><span>每次 10 题</span></div>
@@ -781,9 +786,21 @@ function hzOpts(w){
 
 /* ---- speech ---- */
 let ZV=null;
-function zhVoice(){if(ZV)return ZV;try{const vs=speechSynthesis.getVoices();ZV=vs.find(v=>/^th/i.test(v.lang))||null}catch(e){}return ZV}
+/* best Thai voice: the one picked in settings, else a network/high-quality voice before a small offline one */
+const thVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang))}catch(e){return[]}};
+const vScore=v=>(/google/i.test(v.name)?4:0)+(/natural|neural|premium|enhanced|online/i.test(v.name)?3:0)+(v.localService===false?2:0);
+function zhVoice(){if(ZV)return ZV;const vs=thVoices();let pick="";try{pick=localStorage.getItem("th-voice")||""}catch(e){}
+  ZV=vs.find(v=>v.voiceURI===pick)||vs.sort((a,b)=>vScore(b)-vScore(a))[0]||null;return ZV}
+const vRate=()=>{try{return +(localStorage.getItem("th-rate")||0)||0}catch(e){return 0}};
+function voiceUI(){const vs=thVoices(),cur=zhVoice();
+  $("vSel").innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.voiceURI)}"${cur&&v.voiceURI===cur.voiceURI?" selected":""}>${esc(v.name)}${v.localService===false?" · 在线":""}</option>`).join(""):`<option>这台设备没有泰语声音</option>`;
+  $("vSel").disabled=!vs.length;const r=vRate()||.7;
+  for(const b of $("vRate").querySelectorAll("[data-r]"))b.classList.toggle("red",+b.dataset.r===r)}
+$("vSel").onchange=()=>{try{localStorage.setItem("th-voice",$("vSel").value)}catch(e){}ZV=null;speak("สวัสดีครับ")};
+$("vRate").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="vTry"){speak("กา ข่า ข้า ค้า ขา");return}
+  try{localStorage.setItem("th-rate",b.dataset.r)}catch(e){}voiceUI();speak("กอ, ไก่")};
 try{speechSynthesis.addEventListener("voiceschanged",()=>{ZV=null;zhVoice()})}catch(e){}
-function speak(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang="th-TH";const v=zhVoice();if(v)u.voice=v;u.rate=rate||.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("此浏览器无法朗读")}}
+function speak(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang="th-TH";const v=zhVoice();if(v)u.voice=v;u.rate=vRate()||Math.min(rate||.7,.7);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("此浏览器无法朗读")}}
 
 let step="py",pyOk=false;
 const STEPL={py:"1/2 · 听音选读音（点 🔊 听，再选）",mean:"2/2 · 选择意思",rev:"选出意思相符的泰语词",listen:"听音选词（点 🔊 可重听）",tone:"听音选声调（点 🔊 可重听）",cons:"哪个声音是这个辅音的名字？",write:""};
@@ -1225,7 +1242,7 @@ function refreshAll(){renderLv();recent=[];next();renderToday();if(GR&&gView.v==
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 $("bSet").onclick=()=>{const all=Object.keys(P.v).length,m=Object.values(P.v).filter(r=>r[0]>=MASTER).length;
   $("setInfo").textContent=`已练习 ${all.toLocaleString()} 个词 已掌握 ${m.toLocaleString()} 个词 （连续答对 ${MASTER} 次即为掌握）`;
-  $("bkOut").value=enc(P);$("bkIn").value="";$("bUnlock").textContent=P.ua?"恢复按顺序解锁":"解锁所有关卡";$("dSet").showModal()};
+  $("bkOut").value=enc(P);$("bkIn").value="";$("bUnlock").textContent=P.ua?"恢复按顺序解锁":"解锁所有关卡";voiceUI();$("dSet").showModal()};
 $("bUnlock").onclick=()=>{P.ua=!P.ua;queueSave();$("bUnlock").textContent=P.ua?"恢复按顺序解锁":"解锁所有关卡";if(GR&&gView.v==="list")gList();toast(P.ua?"已解锁所有关卡":"已恢复按顺序解锁")};
 $("bClose").onclick=()=>$("dSet").close();
 $("bCopy").onclick=()=>{const t=$("bkOut");(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast("已复制"),()=>{t.select();toast("已选中文字，请手动复制")})};
