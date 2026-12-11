@@ -1,8 +1,11 @@
 {
  "texts": [
+  "ก็",
+  "ยักษ์",
+  "จั๊กจั่น",
+  "ธรรมชาติ",
   "กา ข่า ข้า ค้า ขา",
   "ไม่ ไม้ ใหม่ ไหม",
-  "ก็",
   "ใกล้ ไกล ไข้",
   "เจ็ด เจ็บ จัด จิต",
   "แดง แดด ดัง ดอง",
@@ -15,42 +18,72 @@
  ],
  "voices": [
   {
+   "id": "vachana-f1",
+   "label": "VachanaTTS · หญิง 1",
+   "model": "vachana",
+   "speaker": "th_f_1",
+   "seconds": 2.7
+  },
+  {
+   "id": "vachana-f2",
+   "label": "VachanaTTS · หญิง 2",
+   "model": "vachana",
+   "speaker": "th_f_2",
+   "seconds": 2.6
+  },
+  {
+   "id": "vachana-m1",
+   "label": "VachanaTTS · ชาย 1",
+   "model": "vachana",
+   "speaker": "th_m_1",
+   "seconds": 3.2
+  },
+  {
+   "id": "vachana-m2",
+   "label": "VachanaTTS · ชาย 2",
+   "model": "vachana",
+   "speaker": "th_m_2",
+   "seconds": 2.8
+  },
+  {
    "id": "makham-f",
    "label": "MakHam (Kokoro) · หญิง",
    "model": "makham",
    "speaker": "newvoice_female",
-   "seconds": 7.4
+   "seconds": 5.9
   },
   {
    "id": "makham-m",
    "label": "MakHam (Kokoro) · ชาย",
    "model": "makham",
    "speaker": "newvoice_male",
-   "seconds": 7.8
+   "seconds": 5.2
   },
   {
    "id": "paradee",
    "label": "MakHam Paradee · หญิง",
    "model": "makham_paradee",
    "speaker": null,
-   "seconds": 1.1
+   "seconds": 0.9
   },
   {
    "id": "fastthaig2p",
    "label": "FastThaiG2P · thai_som",
    "model": "fastthaig2p",
    "speaker": "thai_som",
-   "seconds": 6.8
+   "seconds": 4.4
+  },
+  {
+   "id": "lunarlist",
+   "label": "Lunarlist",
+   "model": "lunarlist_onnx",
+   "speaker": null,
+   "seconds": 25.1
   }
  ],
  "errors": {
-  "vachana-f1": "ModuleNotFoundError: No module named 'requests'",
-  "vachana-f2": "ModuleNotFoundError: No module named 'requests'",
-  "vachana-m1": "ModuleNotFoundError: No module named 'requests'",
-  "vachana-m2": "ModuleNotFoundError: No module named 'requests'",
-  "lunarlist": "KeyError: ','",
-  "khanomtan-f": "ModuleNotFoundError: No module named 'TTS'",
-  "khanomtan-m": "ModuleNotFoundError: No module named 'TTS'"
+  "khanomtan-f": "ImportError: \nCoqui TTS requires the PyTorch and Torchaudio libraries but they were not found in your\nenvironment. Check out the instructions on the installation page:\nhttps://pytorch.org/get-started/locally/\nand follow the ones that match your environment.\n",
+  "khanomtan-m": "ModuleNotFoundError: No module named 'torch'"
  },
- "made": "2026-12-11 18:25 UTC"
+ "made": "2026-12-11 18:28 UTC"
 }
