@@ -376,7 +376,8 @@ function renderRes(){const box=$("resBox");if(!over()){box.innerHTML="";return}
  <div class="ans">${G.words.map((w,b)=>`<span class="${solvedAt(b)>=0?"ok":""}">${w}</span>`).join("")}</div>
  <div class="btns"><button class="btn" id="rImg">${T("rImg")}</button><button class="btn alt" id="rShare">${T("rShare")}</button><button class="btn alt" id="rNew">${T("rNew")}</button><button class="btn alt" id="rMake">${T("make")}</button></div></div>`;
  $("rShare").onclick=()=>copy(shareText(),T("copiedRes"));$("rImg").onclick=openShareImg;$("rNew").onclick=()=>{kind="random";clearHash();startStd()};$("rMake").onclick=openMake}
-function shareText(){const n=G.words.length,head=T("shareHead",n,G.src==="daily"?today():G.src==="custom"?T("tagFriend"):T("tagPrac"));
+function shareText(){return shareBody()+"\n"+SITE_URL}
+function shareBody(){const n=G.words.length,head=T("shareHead",n,G.src==="daily"?today():G.src==="custom"?T("tagFriend"):T("tagPrac"));
  if(n===1){const sa=solvedAt(0);return head+` ${sa>=0?sa+1:"X"}/${G.max}\n`+G.guesses.slice(0,sa>=0?sa+1:G.max).map(g=>score(g,G.words[0]).map(s=>s==="ok"?"🟩":s==="near"?"🟧":"⬜").join("")).join("\n")}
  const nums=G.words.map((w,b)=>{const s=solvedAt(b);return s>=0?String(s+1):"🟥"});let out=head+"\n";for(let i=0;i<n;i+=2)out+=nums.slice(i,i+2).join(" ")+"\n";return out.trim()}
 
