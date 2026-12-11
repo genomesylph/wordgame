@@ -1,0 +1,56 @@
+{
+ "texts": [
+  "กา ข่า ข้า ค้า ขา",
+  "ไม่ ไม้ ใหม่ ไหม",
+  "ก็",
+  "ใกล้ ไกล ไข้",
+  "เจ็ด เจ็บ จัด จิต",
+  "แดง แดด ดัง ดอง",
+  "เริ่มต้น",
+  "แต่",
+  "กอ, ไก่",
+  "สวัสดีครับ",
+  "ผมเป็นนักเรียน",
+  "วันนี้อากาศดีมาก เราไปเที่ยวทะเลกันไหม"
+ ],
+ "voices": [
+  {
+   "id": "makham-f",
+   "label": "MakHam (Kokoro) · หญิง",
+   "model": "makham",
+   "speaker": "newvoice_female",
+   "seconds": 7.4
+  },
+  {
+   "id": "makham-m",
+   "label": "MakHam (Kokoro) · ชาย",
+   "model": "makham",
+   "speaker": "newvoice_male",
+   "seconds": 7.8
+  },
+  {
+   "id": "paradee",
+   "label": "MakHam Paradee · หญิง",
+   "model": "makham_paradee",
+   "speaker": null,
+   "seconds": 1.1
+  },
+  {
+   "id": "fastthaig2p",
+   "label": "FastThaiG2P · thai_som",
+   "model": "fastthaig2p",
+   "speaker": "thai_som",
+   "seconds": 6.8
+  }
+ ],
+ "errors": {
+  "vachana-f1": "ModuleNotFoundError: No module named 'requests'",
+  "vachana-f2": "ModuleNotFoundError: No module named 'requests'",
+  "vachana-m1": "ModuleNotFoundError: No module named 'requests'",
+  "vachana-m2": "ModuleNotFoundError: No module named 'requests'",
+  "lunarlist": "KeyError: ','",
+  "khanomtan-f": "ModuleNotFoundError: No module named 'TTS'",
+  "khanomtan-m": "ModuleNotFoundError: No module named 'TTS'"
+ },
+ "made": "2026-12-11 18:25 UTC"
+}
