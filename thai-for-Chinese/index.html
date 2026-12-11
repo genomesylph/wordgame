@@ -544,13 +544,16 @@ const TPATH=["M4 21 L60 21","M4 28 L60 32","M4 14 Q26 4 60 34","M4 12 Q36 10 60 
 const TSVG=t=>`<svg class="tsvg" viewBox="0 0 64 40" aria-hidden="true"><line x1="0" y1="4" x2="64" y2="4"/><line x1="0" y1="36" x2="64" y2="36"/><path d="${TPATH[t]}"/></svg>`;
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);
   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
-/* three real words that sound as close as possible: same sounds with another tone first, then one sound apart */
+/* three real words that sound close but can still be told apart by ear: phone voices blur tone and vowel length,
+   so every option (answer included) must differ from every other in at least one consonant or vowel,
+   not only in tone or length. Among those, the nearest-sounding words are chosen. */
+const segOf=r=>bareAll(r).replace(/([aeiouɛɔʉə])\1+/g,"$1").replace(/ʔ/g,"");
 function soundOpts(w,src){
-  const bw=bareAll(w[1]),nw=sylls(w[1]).filter(t=>VOW.test(t)).length,rw=w[1].toLowerCase(),f0=bw[0];
-  const pool=(src||W).filter(x=>x[0]!==w[0]&&x[2]!==w[2]&&x[1].toLowerCase()!==rw&&Math.abs(bareAll(x[1]).length-bw.length)<=3);
-  const sc=x=>{const b=bareAll(x[1]);return -lev(b,bw)*2+(b===bw?3:0)+(sylls(x[1]).filter(t=>VOW.test(t)).length===nw?1.5:0)+(b[0]===f0?1:0)+Math.random()*1.2};
-  const top=pool.map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0]),out=[],seen=new Set([rw]);
-  for(const [,x] of top){const r=x[1].toLowerCase();if(!seen.has(r)){seen.add(r);out.push(x)}if(out.length>=3)break}
+  const sw=segOf(w[1]),nw=sylls(w[1]).filter(t=>VOW.test(t)).length,f0=sw[0];
+  const pool=(src||W).filter(x=>x[0]!==w[0]&&x[2]!==w[2]&&Math.abs(segOf(x[1]).length-sw.length)<=3);
+  const sc=x=>{const g=segOf(x[1]);return -lev(g,sw)*2+(sylls(x[1]).filter(t=>VOW.test(t)).length===nw?1.5:0)+(g[0]===f0?1:0)+Math.random()*1.2};
+  const top=pool.map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0]),out=[],used=[sw];
+  for(const [,x] of top){const g=segOf(x[1]);if(used.includes(g))continue;used.push(g);out.push(x);if(out.length>=3)break}
   return out}
 /* 4 listen-and-pick cells: 🔊 plays, the button below picks */
 const audOpts=list=>list.map((o,i)=>`<div class="aopt" data-m="${esc(o.k)}"><button class="ap" data-p="${esc(o.s)}">🔊 声音 ${"ABCD"[i]}</button><button class="ac" data-m="${esc(o.k)}">选 ${"ABCD"[i]}</button></div>`).join("");
