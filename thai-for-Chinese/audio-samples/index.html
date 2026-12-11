@@ -30,14 +30,22 @@ button.on{background:var(--seal);color:#fff}
 <p>กด 🔊 ฟังแต่ละเสียงแล้วเลือกตัวที่ชัดที่สุด โดยเฉพาะ<b>วรรณยุกต์</b> (แถวบนสุด) · คอลัมน์ขวาสุดคือเสียงของเครื่องที่เว็บใช้อยู่ตอนนี้</p>
 <div id="box" class="empty">กำลังโหลด…</div>
 <p class="note" id="note"></p>
+<p class="note" id="err" style="color:#c8102e"></p>
 </main>
 <script>
 const box=document.getElementById("box"),note=document.getElementById("note");
+function showErr(m){document.getElementById("err").textContent=m+" — ถ้าเป็น iPhone ลองปิดโหมดเงียบ และเพิ่มเสียงสื่อ (media volume)";if(cur)cur.classList.remove("on")}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const audio=new Audio();let cur=null;
-function play(btn,src,text){if(cur)cur.classList.remove("on");cur=btn;btn.classList.add("on");
+let audio=null,cur=null;
+function play(btn,src,text){if(cur)cur.classList.remove("on");cur=btn;btn.classList.add("on");note.dataset.err="";
   try{speechSynthesis.cancel()}catch(e){}
-  if(src){audio.src=src;audio.play().catch(()=>{});audio.onended=()=>btn.classList.remove("on")}
+  if(audio){try{audio.pause()}catch(e){}}
+  if(src){ // a fresh element each time: some phone browsers will not replay a reused one after its source changes
+    audio=new Audio();audio.preload="auto";audio.setAttribute("playsinline","");audio.src=src;
+    audio.onended=()=>btn.classList.remove("on");
+    audio.onerror=()=>showErr("โหลดไฟล์เสียงไม่ได้ ("+(audio.error&&audio.error.code)+")");
+    const pr=audio.play();if(pr&&pr.catch)pr.catch(e=>showErr("เล่นเสียงไม่ได้: "+e.name));
+    return}
   else{try{const u=new SpeechSynthesisUtterance(text);u.lang="th-TH";const v=speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang));if(v)u.voice=v;u.rate=.8;u.onend=()=>btn.classList.remove("on");speechSynthesis.speak(u)}catch(e){}}}
 fetch("samples.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
   if(!d.voices.length){box.textContent="ยังไม่มีเสียงที่สร้างสำเร็จ";return}

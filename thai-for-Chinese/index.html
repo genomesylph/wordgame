@@ -814,13 +814,14 @@ function ttsSpeak(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang="th
 const cyrb53=(s,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
   h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);
   return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
-let AV=null,aTok=0;const aEl=new Audio();aEl.preload="auto";
+let AV=null,aTok=0,aEl=null;
 fetch("audio/voices.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.voices&&Object.keys(d.voices).length)AV=d}).catch(()=>{});
 function vKind(){let k="";try{k=localStorage.getItem("th-vk")||""}catch(e){}if(k==="dev"||!AV)return"dev";return AV.voices[k]?k:AV.voices.f?"f":"m"}
 function speak(t,rate){t=String(t).trim();const k=vKind();if(k==="dev")return ttsSpeak(t,rate);
   try{speechSynthesis.cancel()}catch(e){}
   const tok=++aTok;let fell=false;const fall=()=>{if(tok===aTok&&!fell){fell=true;ttsSpeak(t,rate)}};
-  aEl.onerror=fall;aEl.pause();aEl.src="audio/"+k+"/"+cyrb53(t)+".mp3";
+  if(aEl){try{aEl.pause()}catch(e){}}
+  aEl=new Audio();aEl.preload="auto";aEl.setAttribute("playsinline","");aEl.onerror=fall;aEl.src="audio/"+k+"/"+cyrb53(t)+".mp3";
   const r=Math.min(1,(vRate()||.7)+.15);aEl.defaultPlaybackRate=r;aEl.playbackRate=r;
   const pr=aEl.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name!=="NotAllowedError"&&e.name!=="AbortError")fall()})}
 
