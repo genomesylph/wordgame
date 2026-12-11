@@ -9,9 +9,12 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "audio-samples")
 
 TEXTS = [
+    "ก็",
+    "ยักษ์",
+    "จั๊กจั่น",
+    "ธรรมชาติ",
     "กา ข่า ข้า ค้า ขา",          # the five tones
     "ไม่ ไม้ ใหม่ ไหม",            # tone pairs learners mix up
-    "ก็",
     "ใกล้ ไกล ไข้",
     "เจ็ด เจ็บ จัด จิต",
     "แดง แดด ดัง ดอง",
